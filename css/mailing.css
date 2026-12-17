@@ -9,8 +9,19 @@
 #messages div.me{align-self:flex-end;background:var(--p);color:#fff}
 #msgForm{display:flex;gap:.6rem}
 
+/* Modale d'action */
+#modalOverlay{position:fixed;inset:0;background:#0008;display:grid;place-items:center;z-index:10;padding:1rem}
+.modal{background:var(--bg);border:1px solid var(--line);border-radius:1rem;padding:1.25rem;width:min(26rem,100%);display:flex;flex-direction:column;gap:.8rem;box-shadow:0 10px 40px #0004}
+.modal h2{font-size:1.1rem}
+.modal-body{display:flex;flex-direction:column;gap:.6rem}
+.modal-body label{display:flex;flex-direction:column;gap:.35rem;font-size:.85rem}
+.modal-body p{margin:0}
+.modal-actions{display:flex;justify-content:flex-end;gap:.5rem;margin-top:.4rem}
+.modal-actions button{min-height:2.5rem}
+
 @media(max-width:850px){.inbox{grid-template-columns:1fr}}
 
 /* mode sombre */
 .dark-mode #messages div:not(.me){background:#251d29}
 .dark-mode #prospects button.on{background:#2b1a10}
+.dark-mode .modal{background:#1e1621}

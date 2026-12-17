@@ -1,6 +1,6 @@
 layout('Agent Mailing, Team 1', [
-  ['vert', 'Conversations', 'Vert', '34', '80%'],
   ['rouge', 'Relances faites', 'Rouge', '12', '57%'],
+  ['vert', 'Conversations', 'Vert', '34', '80%'],
   ['violet', 'Ventes', 'Violet', '6', '92%'],
   ['gold', 'Prospects traités', 'Gold', '41', '100%']
 ]);
