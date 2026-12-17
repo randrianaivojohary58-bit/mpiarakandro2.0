@@ -1,0 +1,12 @@
+/* connexion */
+.login{display:grid;grid-template-columns:55.5% 1fr;min-height:100vh}
+.brand{background:var(--p);color:#fff;padding:4rem;display:flex;flex-direction:column;justify-content:center;gap:1rem}
+.brand strong{color:#f0b98f}
+.brand h1{font-size:2.9rem;line-height:1.2;max-width:36rem}
+.login form{display:flex;flex-direction:column;justify-content:center;gap:.6rem;padding:4rem;background:var(--soft)}
+.login label{display:flex;flex-direction:column;gap:.5rem}
+
+@media(max-width:850px){.login{grid-template-columns:1fr}}
+
+/* mode sombre */
+.dark-mode .brand{background:#24052a}

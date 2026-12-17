@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administrateur | Call Center Manager</title>
+<link rel="icon" href="img/logo.webp">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/admin.css">
+<script src="js/theme.js"></script>
+</head>
+<body>
+<main id="admin" class="view"><div class="center"><h1>Vue d’ensemble</h1><p>5 équipes, 15 agents</p>
+<ul class="totals"><li>Conversations<b>280</b></li><li>Appels<b>79</b></li><li>Ventes<b>35</b></li></ul>
+<div class="card scroll"><table><thead><tr><th>Équipe</th><th>Conversations</th><th>Appels</th><th>Ventes</th><th>Niveau</th></tr></thead><tbody id="teams"></tbody></table></div></div>
+<aside class="actions"><h3>Gérer</h3><button class="dark">Ajouter un agent</button>
+<button>Équipes</button>
+<button>Prospects</button>
+<button>Indicateurs et seuils</button>
+<h3>Ventes</h3><button class="accent">Confirmer un paiement</button>
+<button id="export">Exporter le rapport</button>
+<button class="danger logout">Se déconnecter</button>
+</aside></main>
+<script src="js/layout.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

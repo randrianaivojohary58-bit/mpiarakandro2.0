@@ -1,0 +1,19 @@
+/* appel */
+.banner{display:flex;align-items:center;gap:1rem;background:#def5e8;color:#0d5c38;border-radius:1rem;padding:.9rem 1rem}
+.banner small{display:block}
+.banner time{margin-left:auto;font-size:1.35rem;font-weight:700}
+.phone{width:3.5rem;height:3.5rem;border-radius:50%;background:#0d5c38;color:#fff;display:grid;place-items:center;font-size:1.6rem}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin:.9rem 0}
+.tiles div{height:15rem;border-radius:1rem;background:var(--p);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem}
+.tiles div+div{background:#7b4a80}
+.tiles i{font-style:normal;font-size:1.6rem;width:5.25rem;height:5.25rem;border-radius:50%;background:#ffffff26;display:grid;place-items:center}
+#comments{display:flex;flex-direction:column;align-items:flex-start;gap:.7rem;margin:.7rem 0}
+#comments li{background:var(--soft);border-radius:1rem;padding:.55rem .9rem}
+#comments li.me{align-self:flex-end;background:var(--p);color:#fff}
+#comments b{display:block}
+
+#comForm{display:flex;gap:.6rem}
+
+/* mode sombre */
+.dark-mode #comments li:not(.me){background:#251d29}
+.dark-mode .banner{background:#0f2e1f;color:#8ee6b8}

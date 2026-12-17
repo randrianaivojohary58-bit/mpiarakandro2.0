@@ -1,0 +1,16 @@
+/* messagerie */
+.inbox{flex:1;display:grid;grid-template-columns:18.75rem minmax(0,1fr);gap:1rem}
+#prospects{margin-top:.5rem;display:grid;gap:.5rem}
+#prospects button{width:100%;display:grid;grid-template-columns:1fr auto;text-align:left;padding:.7rem .85rem;font-weight:400}
+#prospects button.on{background:#fbf1ea;border-color:var(--a)}
+.chat{display:flex;flex-direction:column;gap:.9rem}
+#messages{flex:1 1 0;min-height:14rem;overflow-y:auto;display:flex;flex-direction:column;gap:.7rem}
+#messages div{align-self:flex-start;max-width:80%;padding:.7rem .9rem;border-radius:1rem;background:var(--soft)}
+#messages div.me{align-self:flex-end;background:var(--p);color:#fff}
+#msgForm{display:flex;gap:.6rem}
+
+@media(max-width:850px){.inbox{grid-template-columns:1fr}}
+
+/* mode sombre */
+.dark-mode #messages div:not(.me){background:#251d29}
+.dark-mode #prospects button.on{background:#2b1a10}

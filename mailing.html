@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mailing | Call Center Manager</title>
+<link rel="icon" href="img/logo.webp">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/mailing.css">
+<script src="js/theme.js"></script>
+</head>
+<body>
+<main id="agent" class="view"><div class="center"><h1>Prospects et messages</h1><p>Tranche T1, 10 h 00 – 12 h 00</p>
+<div class="inbox"><div><input id="search" type="search" placeholder="Rechercher un prospect" aria-label="Rechercher un prospect"><ul id="prospects"></ul></div>
+<section class="card chat"><h2 id="chatName"></h2><div id="messages"></div><form id="msgForm"><input placeholder="Écrire un message" aria-label="Message"><button class="accent">Envoyer</button>
+</form></section></div></div>
+<aside class="actions"><h3>Envoyer au prospect</h3><button class="accent">Envoyer un lien bancaire</button>
+<button class="accent">Envoyer des photos</button>
+<button class="accent">Envoyer des vidéos</button>
+<h3>Prospect</h3><button class="dark">Nouveau prospect</button>
+<button>Planifier une relance</button>
+<button class="accent">Passer au Gold Caller</button>
+<h3>Vente</h3><button>Initier une vente</button>
+<button>Voir le paiement</button>
+<h3>Session</h3><button>Ma pause</button>
+<button class="danger logout">Se déconnecter</button>
+</aside></main>
+<script src="js/layout.js"></script>
+<script src="js/mailing.js"></script>
+</body>
+</html>

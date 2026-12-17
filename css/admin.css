@@ -1,0 +1,18 @@
+/* administrateur */
+.totals{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:.9rem}
+.totals li{background:var(--bg);border:1px solid var(--line);border-radius:1rem;padding:.9rem 1.1rem}
+.totals b{display:block;font-size:1.75rem}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:left}
+th,td{padding:.7rem 0;border-bottom:1px solid var(--line)}
+th{padding-top:0}
+tbody tr:last-child td{border:0}
+td.vert,td.rouge,td.violet,td.gold{font-weight:700}
+td.vert{color:#15713f}td.rouge{color:#b0202c}td.violet{color:#6b2fb3}td.gold{color:#8a6410}
+
+
+/* mode sombre */
+.dark-mode td.vert{color:#5fd39a}
+.dark-mode td.rouge{color:#ff8b91}
+.dark-mode td.violet{color:#d3a6ff}
+.dark-mode td.gold{color:#e8bd62}

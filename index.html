@@ -3,45 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Call Center Manager</title>
+<title>Connexion | Call Center Manager</title>
+<link rel="icon" href="img/logo.webp">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="style.css">
-<script>
-let t; try { t = localStorage.getItem('theme'); } catch (e) {}
-if (t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark-mode');
-</script>
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/login.css">
+<script src="js/theme.js"></script>
 </head>
 <body>
-
 <section id="login" class="login">
-  <div class="brand"><strong>Call Center Manager</strong><h1>Chaque appel et chaque message, au même endroit.</h1></div>
+  <div class="brand"><img class="logo" src="img/logo.webp" alt="Logo"><strong>Call Center Manager</strong><h1>Chaque appel et chaque message, au même endroit.</h1></div>
   <form id="loginForm">
     <h2>Connexion</h2>
     <label>E-mail ou nom d’utilisateur<input name="user" required></label>
     <label>Mot de passe<input type="password" name="pass" required></label>
     <button class="dark">Se connecter</button>
-    <small>Démo : « agent », « gold » ou « admin », avec n’importe quel mot de passe.</small>
+    <small>Démo : « mailing », « gold » ou « admin », avec n’importe quel mot de passe.</small>
   </form>
 </section>
 
-<div id="app" hidden>
-<main id="agent" class="view"><aside class="side"><strong>Call Center Manager</strong><p>Agent Mailing, Team 1</p><h2>Indicateurs de<br>performance</h2><ul><li class="vert"><span>Conversations<em>Vert</em></span><b>34</b><i style="--w:80%"></i></li><li class="rouge"><span>Relances faites<em>Rouge</em></span><b>12</b><i style="--w:57%"></i></li><li class="violet"><span>Ventes<em>Violet</em></span><b>6</b><i style="--w:92%"></i></li><li class="gold"><span>Prospects traités<em>Gold</em></span><b>41</b><i style="--w:100%"></i></li></ul></aside><div class="center"><h1>Prospects et messages</h1><p>Tranche T1, 10 h 00 – 12 h 00</p>
-<div class="inbox"><div><input id="search" type="search" placeholder="Rechercher un prospect" aria-label="Rechercher un prospect"><ul id="prospects"></ul></div>
-<section class="card chat"><h2 id="chatName"></h2><div id="messages"></div><form id="msgForm"><input placeholder="Écrire un message" aria-label="Message"><button class="accent">Envoyer</button></form></section></div></div>
-<aside class="actions"><h3>Envoyer au prospect</h3><button class="accent" >Envoyer un lien bancaire</button><button class="accent" >Envoyer des photos</button><button class="accent" >Envoyer des vidéos</button><h3>Prospect</h3><button class="dark" >Nouveau prospect</button><button class="" >Planifier une relance</button><button class="accent" >Passer au Gold Caller</button><h3>Vente</h3><button class="" >Initier une vente</button><button class="" >Voir le paiement</button><h3>Session</h3><button class="" >Ma pause</button><button class="danger logout" >Se déconnecter</button></aside></main>
-<main id="gold" class="view"><aside class="side"><strong>Call Center Manager</strong><p>Gold Caller, Team 1</p><h2>Indicateurs de<br>performance</h2><ul><li class="vert"><span>Appels<em>Vert</em></span><b>18</b><i style="--w:72%"></i></li><li class="violet"><span>Durée totale<em>Violet</em></span><b>1 h 26</b><i style="--w:90%"></i></li><li class="rouge"><span>Taux de réponse<em>Rouge</em></span><b>44 %</b><i style="--w:44%"></i></li><li class="gold"><span>Ventes<em>Gold</em></span><b>5</b><i style="--w:100%"></i></li></ul></aside><div class="center"><h1>Mon live</h1><p>Rejoindre automatiquement quand je suis libre : <span class="autoState">activé</span></p>
-<div class="banner"><span class="phone">&#9990;</span><div><strong id="callTitle">Appel en cours avec Miora Rakoto</strong><small>Rejoint automatiquement, vous étiez disponible</small></div><time id="timer">04:12</time></div>
-<div class="tiles"><div><i>Moi</i><b>Mon live</b></div><div><i>MR</i><b>Miora Rakoto</b></div></div>
-<section class="card"><h2>Commentaires</h2><ul id="comments"><li><b>Mailing, Aina</b>Intéressée par la formule mensuelle.</li><li class="me"><b>Moi</b>Demande les moyens de paiement.</li><li><b>Admin</b>Confirmer le paiement avant toute livraison.</li></ul>
-<form id="comForm"><input placeholder="Ajouter un commentaire" aria-label="Commentaire"><button class="accent">Publier</button></form></section></div>
-<aside class="actions"><h3>Envoyer au prospect</h3><button class="accent" >Envoyer un lien bancaire</button><button class="accent" >Envoyer des photos</button><button class="accent" >Envoyer des vidéos</button><h3>Appel</h3><button class="" data-toggle="Réactiver le micro">Couper le micro</button><button class="" data-toggle="Réactiver la caméra">Couper la caméra</button><button class="danger" id="hangup">Raccrocher</button><h3>Résultat de l’appel</h3><button class="result on" >Intéressé</button><button class="result" >Rappel demandé</button><button class="result" >Sans réponse</button><button class="result" >Non intéressé</button><h3>Disponibilité</h3><button class="dark" id="auto" aria-pressed="true">Rejoindre auto : activé</button></aside></main>
-<main id="admin" class="view"><aside class="side"><strong>Call Center Manager</strong><p>Administrateur</p><h2>Indicateurs de<br>performance</h2><ul><li class="vert"><span>Objectif collectif<em>Vert</em></span><b>78 %</b><i style="--w:78%"></i></li><li class="violet"><span>Paiements confirmés<em>Violet</em></span><b>29</b><i style="--w:88%"></i></li></ul></aside><div class="center"><h1>Vue d’ensemble</h1><p>5 équipes, 15 agents</p>
-<ul class="totals"><li>Conversations<b>280</b></li><li>Appels<b>79</b></li><li>Ventes<b>35</b></li></ul>
-<div class="card scroll"><table><thead><tr><th>Équipe</th><th>Conversations</th><th>Appels</th><th>Ventes</th><th>Niveau</th></tr></thead><tbody id="teams"></tbody></table></div></div>
-<aside class="actions"><h3>Gérer</h3><button class="dark" >Ajouter un agent</button><button class="" >Équipes</button><button class="" >Prospects</button><button class="" >Indicateurs et seuils</button><h3>Ventes</h3><button class="accent" >Confirmer un paiement</button><button class="" id="export">Exporter le rapport</button><button class="danger logout" >Se déconnecter</button></aside></main>
-</div>
-<button id="theme" type="button">Mode sombre</button>
-<p id="toast" role="status"></p>
-<script src="script.js"></script>
+
+<script src="js/layout.js"></script>
+<script src="js/login.js"></script>
 </body>
 </html>
