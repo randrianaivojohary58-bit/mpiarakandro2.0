@@ -4,11 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CALL CENTER MANAGER – Administration</title>
-<script>try{var t=localStorage.getItem("ccm_theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<script>
+/* ✅ Utilise le même système que les autres pages : classe .dark-mode sur <html> */
+try{
+  var t = localStorage.getItem("theme") || localStorage.getItem("ccm_theme");
+  var isDark = t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  if (isDark) document.documentElement.classList.add("dark-mode");
+}catch(e){}
+</script>
 <link rel="stylesheet" href="./css/admin.css">
 <script>
-(function(){var t;try{t=localStorage.getItem("ccm_theme")}catch(e){}
-if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t})();
 function logoFail(i){var s=document.createElement("span");s.className=i.className+" logo-fallback";s.textContent="CC";i.replaceWith(s)}
 </script>
 </head>
@@ -17,7 +22,6 @@ function logoFail(i){var s=document.createElement("span");s.className=i.classNam
   <button class="admin-mobile-overlay" id="overlay" aria-label="Fermer le menu"></button>
   <aside class="admin-sidebar">
     <div class="admin-brand">
-      <img src="images/logo.webp" alt="Logo CALL CENTER MANAGER" class="admin-brand-logo" onerror="this.style.display='none'">
       <img src="images/logo.webp" alt="Logo CALL CENTER MANAGER" class="admin-brand-logo" onerror="logoFail(this)">
       <div class="admin-brand-text"><strong>CALL CENTER</strong><small>MANAGER</small></div>
       <button class="admin-collapse-button" id="collapse" aria-label="Replier le menu">«</button>
@@ -30,7 +34,6 @@ function logoFail(i){var s=document.createElement("span");s.className=i.classNam
     <nav class="admin-nav" id="nav"></nav>
     <div class="admin-sidebar-bottom">
       <button type="button" class="theme-switch" id="theme" title="Changer de thème"><span id="theme-icon">☾</span><span class="admin-nav-text" id="theme-label">Mode sombre</span></button>
-      <!-- <button type="button" id="theme" title="Changer de thème"><span>☾</span><span class="admin-nav-text">Mode sombre</span></button> -->
       <button type="button" id="reset" title="Réinitialiser les données de démonstration"><span>↺</span><span class="admin-nav-text">Réinitialiser la démo</span></button>
       <button type="button" id="logout" title="Se déconnecter"><span>↪</span><span class="admin-nav-text">Se déconnecter</span></button>
     </div>

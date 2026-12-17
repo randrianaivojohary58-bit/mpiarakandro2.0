@@ -35,17 +35,14 @@ function startLive() {
   liveActive = true;
   liveSeconds = 0;
 
-  // Met à jour le bouton
   const btn = $('#liveBtn');
   btn.textContent = 'Couper le live';
   btn.classList.remove('accent');
   btn.classList.add('danger');
 
-  // Met à jour le bandeau
   const title = $('#callTitle');
   if (title) title.textContent = 'Live en cours';
 
-  // Démarre le chrono du live
   liveTimer = setInterval(() => {
     liveSeconds++;
     const timer = $('#timer');
@@ -187,13 +184,6 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // ============================================================
-// 8. Déconnexion avec confirmation
+// 8. ✅ Déconnexion : géré par layout.js (openLogoutModal)
+//    Le bloc .logout a été supprimé pour éviter le double bind.
 // ============================================================
-$$('.logout').forEach(b => {
-  b.onclick = () => {
-    if (confirm('Voulez-vous vraiment quitter la session ?')) {
-      try { localStorage.removeItem('user'); } catch (e) {}
-      location.href = 'index.html';
-    }
-  };
-});

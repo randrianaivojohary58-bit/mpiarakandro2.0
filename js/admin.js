@@ -1,4 +1,5 @@
 "use strict";
+
 /* ============ Données de base ============ */
 const TEAMS = ["TEAM-01","TEAM-02","TEAM-03","TEAM-04","TEAM-05"];
 const SHIFTS = [
@@ -45,14 +46,14 @@ function load(){ try{ agents=JSON.parse(localStorage.getItem(KEY)); }catch{ agen
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(agents)); localStorage.setItem(KEY+"_off",JSON.stringify([...inactiveTeams])); }catch{} }
 load();
 
-/* ============ Données simulées de performance (reproductibles) ============ */
+/* ============ Données simulées de performance ============ */
 function rng(seed){ return ()=>{ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return((t^t>>>14)>>>0)/4294967296; }; }
 const DAYS=90, TODAY=new Date(); TODAY.setHours(0,0,0,0);
 const dayDate = d=>{ const x=new Date(TODAY); x.setDate(x.getDate()-d); return x; };
 const iso = d=>d.toISOString().slice(0,10);
 function weekKey(d){ const x=new Date(d); const w=(x.getDay()+6)%7; x.setDate(x.getDate()-w); return iso(x); }
 const monthKey = d=>iso(d).slice(0,7);
-/* enregistrements: un par agent × jour × tranche */
+
 function records(){
   const out=[];
   agents.filter(a=>a.active).forEach(a=>{
@@ -116,10 +117,31 @@ pages["/agents"] = ()=>{
   <td><div class="row-actions"><button class="btn" data-act="agent-edit" data-id="${a.id}">Modifier</button><button class="btn" data-act="agent-toggle" data-id="${a.id}">${a.active?"Désactiver":"Activer"}</button><button class="btn" data-act="agent-del" data-id="${a.id}">Supprimer</button></div></td></tr>`).join("")||`<tr><td colspan="6" style="text-align:center;padding:30px">Aucun agent à afficher</td></tr>`}
   </tbody></table></div></section>`+footer("Gestion des agents");
 };
-async function sha256(t){ try{ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }catch{ return null; } }
-function resizePhoto(file){ return new Promise((ok,ko)=>{ const r=new FileReader(); r.onerror=ko; r.onload=()=>{ const im=new Image(); im.onerror=ko; im.onload=()=>{
-  const S=160,c=document.createElement("canvas"); c.width=c.height=S; const m=Math.min(im.width,im.height);
-  c.getContext("2d").drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S); ok(c.toDataURL("image/jpeg",.82)); }; im.src=r.result; }; r.readAsDataURL(file); }); }
+
+async function sha256(t){
+  try{
+    const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+    return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+  }catch{ return null; }
+}
+function resizePhoto(file){
+  return new Promise((ok,ko)=>{
+    const r = new FileReader();
+    r.onerror = ko;
+    r.onload = ()=>{
+      const im = new Image();
+      im.onerror = ko;
+      im.onload = ()=>{
+        const S=160, c=document.createElement("canvas"); c.width=c.height=S;
+        const m=Math.min(im.width,im.height);
+        c.getContext("2d").drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);
+        ok(c.toDataURL("image/jpeg",.82));
+      };
+      im.src = r.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
 function agentModal(id){
   const a=agents.find(x=>x.id===id)||{firstName:"",lastName:"",email:"",username:"",role:"MAILING_AGENT",team:"",photo:"",pw:null};
   let photo=a.photo, userTouched=!!a.username;
@@ -145,6 +167,7 @@ function agentModal(id){
     const data={firstName:v.firstName,lastName:v.lastName,email:v.email,username:v.username,role:v.role,team:v.team,photo,pw};
     if(id) Object.assign(agents.find(x=>x.id===id),data); else agents.push({id:Date.now(),active:true,...data});
     save(); render(); });
+
   const prev=()=>{ $("#ph-prev").innerHTML=photo?`<img src="${photo}" alt="">`:esc(($("#f-fn").value||"?")[0]).toUpperCase(); }; prev();
   $("#ph-file").onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ photo=await resizePhoto(f); prev(); }catch{ alert("Image illisible."); } };
   $("#ph-del").onclick=()=>{ photo=""; prev(); };
@@ -173,6 +196,7 @@ pages["/equipes"] = ()=>{
   <div class="team-foot"><span>${ok?"Équipe complète":"Places disponibles"}</span><button class="btn" ${off?"disabled":""} data-act="team-add" data-team="${t}">+ Ajouter un agent</button></div>
   <button class="btn" style="width:100%;margin-top:10px" data-act="team-toggle" data-team="${t}">${off?"Réactiver l'équipe":"Désactiver l'équipe"}</button></article>`; }).join("")}</div>`+footer("Gestion des équipes");
 };
+
 function teamAddModal(team){
   openModal(`<div class="modal-head"><div><span class="admin-eyebrow">AFFECTATION</span><h2>Ajouter à ${team}</h2></div><button type="button" data-close>×</button></div>
   <label>Rôle</label><select name="role" id="tm-role">${Object.entries(ROLES).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select>
@@ -192,10 +216,8 @@ const BUCKETS={shift:"Par tranche",day:"Par jour",week:"Par semaine",month:"Par 
 pages["/performances"] = ()=>{
   const all=records().filter(r=>r.a.role===P.role&&r.d<P.range&&(P.team==="ALL"||r.a.team===P.team)&&(P.agent==="ALL"||r.a.id===+P.agent));
   const tot=agg(all,P.role), K=KPI[P.role];
-  /* regroupement équipe / agent */
   const groups=new Map(); all.forEach(r=>{ const k=P.group==="team"?r.a.team:r.a.id; (groups.get(k)||groups.set(k,[]).get(k)).push(r); });
   const rows=[...groups].map(([k,rs])=>({name:P.group==="team"?k:`${rs[0].a.firstName} ${rs[0].a.lastName}`,sub:P.group==="agent"?rs[0].a.team:"",...agg(rs,P.role)})).sort((a,b)=>b.score-a.score);
-  /* série temporelle */
   const bk=new Map(); all.forEach(r=>{ const k=P.bucket==="shift"?r.shift:P.bucket==="day"?iso(r.date):P.bucket==="week"?weekKey(r.date):monthKey(r.date); (bk.get(k)||bk.set(k,[]).get(k)).push(r); });
   const series=[...bk].sort((a,b)=>a[0]<b[0]?-1:1).map(([k,rs])=>({k,...agg(rs,P.role)}));
   const lab=k=>P.bucket==="shift"?k:P.bucket==="month"?k:k.slice(8)+"/"+k.slice(5,7)+(P.bucket==="week"?" (sem.)":"");
@@ -203,7 +225,7 @@ pages["/performances"] = ()=>{
   const seg=(key,obj)=>`<div class="seg">${Object.entries(obj).map(([v,l])=>`<button data-p="${key}" data-v="${v}" class="${String(P[key])===v?"on":""}">${l}</button>`).join("")}</div>`;
   const agentOpts=[["ALL","Tous les agents"],...agents.filter(a=>a.role===P.role&&(P.team==="ALL"||a.team===P.team)).map(a=>[a.id,`${a.firstName} ${a.lastName}`])];
   return head("ADMINISTRATION / PERFORMANCE","Performances et KPI")+
-  `<div class="notice"><strong>Données de démonstration</strong>Les chiffres sont générés automatiquement. Remplacez la fonction <code>records()</code> dans app.js par vos données réelles (une ligne par agent × jour × tranche).</div>
+  `<div class="notice"><strong>Données de démonstration</strong>Les chiffres sont générés automatiquement. Remplacez la fonction <code>records()</code> par vos données réelles (une ligne par agent × jour × tranche).</div>
   <section class="admin-section"><div class="filters">
    <div class="perf-field"><label>Période</label>${seg("range",RANGES)}</div>
    <div class="perf-field"><label>Catégorie</label>${seg("role",{MAILING_AGENT:"Mailing",GOLD_CALLER:"Gold Caller"})}</div>
@@ -218,20 +240,21 @@ pages["/performances"] = ()=>{
   <div class="table-wrap"><table><thead><tr><th>#</th><th>${P.group==="team"?"ÉQUIPE":"AGENT"}</th>${K.names.map(n=>`<th class="num">${esc(n.toUpperCase())}</th>`).join("")}<th>SCORE</th><th>NIVEAU</th></tr></thead><tbody>
   ${rows.map((r,i)=>`<tr><td>${i+1}</td><td><strong>${esc(r.name)}</strong>${r.sub?`<small>${r.sub}</small>`:""}</td>${r.v.map(x=>`<td class="num">${Math.round(x)}</td>`).join("")}<td>${scoreCell(r.score)}</td><td>${levelTag(r.score)}</td></tr>`).join("")||`<tr><td colspan="10" style="text-align:center;padding:30px">Aucune donnée</td></tr>`}</tbody></table></div></section>`+footer("Performances et KPI");
 };
+
 function chart(series,lab){
   if(!series.length) return "<p>Aucune donnée.</p>";
   const w=Math.max(560,series.length*46), h=240, pad=30, max=Math.max(130,...series.map(s=>s.score)), bw=(w-pad*2)/series.length;
   const y=v=>h-pad-(v/max)*(h-pad*2);
-  const col={red:"#ed8491",green:"#55c99b",violet:"#b99aff",gold:"#e6c166"};
+  const col={red:"#ff8b91",green:"#5fd39a",violet:"#d3a6ff",gold:"#e8bd62"};
   return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Score par période">
-  <line x1="${pad}" x2="${w-pad/2}" y1="${y(100)}" y2="${y(100)}" stroke="#a08a45" stroke-dasharray="4 4"/><text x="2" y="${y(100)+4}" font-size="10" fill="#a08a45">100%</text>
+  <line x1="${pad}" x2="${w-pad/2}" y1="${y(100)}" y2="${y(100)}" stroke="#823E08" stroke-dasharray="4 4"/><text x="2" y="${y(100)+4}" font-size="10" fill="#823E08">100%</text>
   ${series.map((s,i)=>{ const x=pad+i*bw+bw*.15, bh=h-pad-y(s.score);
    return `<rect x="${x}" y="${y(s.score)}" width="${bw*.7}" height="${bh}" rx="4" fill="${col[level(s.score)[0]]}"><title>${esc(lab(s.k))} : ${pct(s.score)}</title></rect>
    <text x="${x+bw*.35}" y="${y(s.score)-5}" font-size="10" text-anchor="middle" style="fill:var(--fg)">${Math.round(s.score)}</text>
    <text x="${x+bw*.35}" y="${h-10}" font-size="9" text-anchor="middle" style="fill:var(--muted)">${esc(lab(s.k))}</text>`; }).join("")}</svg>`;
 }
 
-/* ---- Transferts / Paramètres (pas de fichier source fourni) ---- */
+/* ---- Placeholder ---- */
 const placeholder=(eye,t,msg,ic)=>()=>head(eye,t)+`<div class="admin-panel admin-placeholder-panel"><div class="admin-stat-icon" style="margin:0 auto 10px">${ic}</div><strong>Module en préparation</strong><p>${msg}</p></div>`+footer(t);
 pages["/parametres"]=placeholder("ADMINISTRATION / PARAMÈTRES","Paramètres","Je n'avais pas le fichier de cette page : envoyez-le et je le convertis.","⚙");
 
@@ -304,29 +327,54 @@ view.addEventListener("click",e=>{
   if(act==="team-toggle"){ const t=b.dataset.team; inactiveTeams.has(t)?inactiveTeams.delete(t):inactiveTeams.add(t); save(); render(); }
   if(act==="team-add") teamAddModal(b.dataset.team);
 });
-/* ---- Thème clair / sombre ---- */
-function applyTheme(t){
-  document.documentElement.setAttribute("data-theme",t);
-  try{ localStorage.setItem("ccm_theme",t); }catch{}
-  $("#theme-icon").textContent=t==="dark"?"☀":"☾";
-  $("#theme-label").textContent=t==="dark"?"Mode clair":"Mode sombre";
+
+/* ============ Thème clair / sombre (système .dark-mode) ============ */
+function applyTheme(dark){
+  document.documentElement.classList.toggle("dark-mode", dark);
+  try{
+    localStorage.setItem("theme", dark ? "dark" : "light");
+    localStorage.setItem("ccm_theme", dark ? "dark" : "light");
+  }catch{}
+  const icon = $("#theme-icon");
+  const label = $("#theme-label");
+  if (icon) icon.textContent = dark ? "☀" : "☾";
+  if (label) label.textContent = dark ? "Mode clair" : "Mode sombre";
 }
-$("#theme").onclick=()=>applyTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark");
-applyTheme(document.documentElement.getAttribute("data-theme")||"light");
 
-/* ============ Mode sombre ============ */
-function applyTheme(t){ document.documentElement.dataset.theme=t; const b=$("#theme"); if(b){ b.querySelector("span").textContent=t==="dark"?"☀":"☾"; b.querySelector(".admin-nav-text").textContent=t==="dark"?"Mode clair":"Mode sombre"; } }
-$("#theme").onclick=()=>{ const t=document.documentElement.dataset.theme==="dark"?"light":"dark"; try{ localStorage.setItem("ccm_theme",t); }catch{} applyTheme(t); };
-applyTheme(document.documentElement.dataset.theme||"light");
+// Initialise (déjà fait par le script inline, mais on synchronise les boutons)
+applyTheme(document.documentElement.classList.contains("dark-mode"));
 
-/* ============ Déconnexion ============ */
-const LOGIN_URL=""; /* ex. "/" : page de connexion de votre application */
-const LOGO=`<img src="../img/logo.webp" alt="Logo CALL CENTER MANAGER" class="logout-logo" onerror="logoFail(this)">`;
-$("#logout").onclick=()=>openModal(`<div class="logout-box">${LOGO}<h2>Se déconnecter ?</h2><p>Vous allez quitter l'espace administration.</p></div>
-  <div class="modal-actions" style="justify-content:center"><button type="button" class="btn" data-close>Annuler</button><button class="btn primary">Se déconnecter</button></div>`,()=>{
-  try{ sessionStorage.clear(); }catch{}
-  if(LOGIN_URL){ location.href=LOGIN_URL; return; }
-  const o=document.createElement("div"); o.className="logout-screen";
-  o.innerHTML=`<div class="logout-box">${LOGO}<h2>Vous êtes déconnecté</h2><p>À bientôt sur CALL CENTER MANAGER.</p><button class="btn primary" id="relog">Se reconnecter</button></div>`;
-  document.body.appendChild(o); $("#relog").onclick=()=>o.remove(); });
+$("#theme").onclick = () => {
+  const isDark = document.documentElement.classList.contains("dark-mode");
+  applyTheme(!isDark);
+};
+
+/* ============ Déconnexion (redirection vers index.html) ============ */
+const LOGIN_URL = "index.html";
+
+// Logo avec fallback (images/ puis img/ puis CC)
+function logoutLogo(){
+  return `<img src="images/logo.webp" alt="Logo" class="logout-logo"
+    onerror="this.onerror=null;this.src='img/logo.webp';this.onerror=function(){this.replaceWith(Object.assign(document.createElement('span'),{className:'logout-logo logo-fallback',textContent:'CC'}))}">`;
+}
+
+$("#logout").onclick = () => openModal(
+  `<div class="logout-box">
+     ${logoutLogo()}
+     <h2>Se déconnecter ?</h2>
+     <p>Vous allez quitter l'espace administration.</p>
+   </div>
+   <div class="modal-actions" style="justify-content:center">
+     <button type="button" class="btn" data-close>Annuler</button>
+     <button class="btn primary">Se déconnecter</button>
+   </div>`,
+  () => {
+    try{
+      sessionStorage.clear();
+      localStorage.removeItem("user");
+    }catch(e){}
+    location.href = LOGIN_URL;
+  }
+);
+/* ============ Démarrage ============ */
 render();

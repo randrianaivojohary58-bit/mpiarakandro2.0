@@ -197,16 +197,9 @@ function togglePause(btn) {
 }
 
 // ============================================================
-// Se déconnecter
+// ✅ Se déconnecter : géré par layout.js (openLogoutModal)
+//    Le bloc .logout a été supprimé pour éviter le double bind.
 // ============================================================
-$$('.logout').forEach(b => {
-  b.onclick = () => {
-    openModal('Se déconnecter', '<p>Voulez-vous vraiment quitter la session ?</p>', () => {
-      try { localStorage.removeItem('user'); } catch (e) {}
-      location.href = 'index.html';
-    });
-  };
-});
 
 // ============================================================
 // Liaison des boutons

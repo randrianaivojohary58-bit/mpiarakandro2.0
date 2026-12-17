@@ -1,12 +1,149 @@
-/* connexion */
-.login{display:grid;grid-template-columns:55.5% 1fr;min-height:100vh}
-.brand{background:var(--p);color:#fff;padding:4rem;display:flex;flex-direction:column;justify-content:center;gap:1rem}
-.brand strong{color:#f0b98f}
-.brand h1{font-size:2.9rem;line-height:1.2;max-width:36rem}
-.login form{display:flex;flex-direction:column;justify-content:center;gap:.6rem;padding:4rem;background:var(--soft)}
-.login label{display:flex;flex-direction:column;gap:.5rem}
+/* ============================================================
+   Page de connexion — animations & logo agrandi
+   ============================================================ */
 
-@media(max-width:850px){.login{grid-template-columns:1fr}}
+.login{
+  display:grid;
+  grid-template-columns:55.5% 1fr;
+  min-height:100vh;
+}
 
-/* mode sombre */
+/* ---------- Colonne gauche : branding ---------- */
+.brand{
+  background:var(--p);
+  color:#fff;
+  padding:4rem;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:1.2rem;
+  position:relative;
+  overflow:hidden;
+}
+
+/* ✅ Logo agrandi avec animation pop */
+.brand .logo{
+  width:8rem;
+  height:8rem;
+  object-fit:contain;
+  background:#fff;
+  border-radius:1rem;
+  padding:.7rem;
+  box-shadow:0 8px 30px #0004;
+  animation:logoPop .6s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes logoPop{
+  0%{opacity:0;transform:scale(.6) rotate(-8deg)}
+  100%{opacity:1;transform:scale(1) rotate(0)}
+}
+
+/* Sous-titre avec fadeUp */
+.brand strong{
+  color:#f0b98f;
+  font-size:1rem;
+  letter-spacing:.05em;
+  opacity:0;
+  animation:fadeUp .5s ease-out .2s forwards;
+}
+
+/* ✅ Phrase animée (machine à écrire) */
+.brand h1{
+  font-size:2.9rem;
+  line-height:1.2;
+  max-width:36rem;
+  position:relative;
+  display:inline-block;
+}
+
+.brand h1 .typing{
+  display:inline;
+}
+.brand h1 .typing::after{
+  content:"▌";
+  display:inline-block;
+  margin-left:.1em;
+  color:#f0b98f;
+  animation:blink 1s step-end infinite;
+}
+.brand h1 .typing.done::after{
+  display:none;
+}
+@keyframes blink{
+  0%,50%{opacity:1}
+  50.01%,100%{opacity:0}
+}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(1rem)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* ---------- Colonne droite : formulaire ---------- */
+.login form{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:.6rem;
+  padding:4rem;
+  background:var(--soft);
+}
+.login label{
+  display:flex;
+  flex-direction:column;
+  gap:.5rem;
+}
+
+/* ✅ Champ mot de passe avec bouton œil */
+.pw-field{
+  position:relative;
+  display:block;
+}
+.pw-field input{
+  width:100%;
+  padding-right:3rem;
+}
+.pw-toggle{
+  position:absolute;
+  top:50%;
+  right:.6rem;
+  transform:translateY(-50%);
+  display:grid;
+  place-items:center;
+  width:2rem;
+  height:2rem;
+  min-height:auto;
+  padding:0;
+  border:0;
+  background:transparent;
+  color:#655a69;
+  cursor:pointer;
+  border-radius:.5rem;
+}
+.pw-toggle:hover{
+  background:#00000010;
+  color:var(--p);
+}
+.pw-toggle:focus-visible{
+  outline:2px solid var(--a);
+  outline-offset:2px;
+}
+.pw-toggle .eye{
+  display:block;
+  transition:opacity .15s;
+}
+.pw-toggle .eye-off{display:none}
+.pw-toggle[aria-pressed="true"] .eye-open{display:none}
+.pw-toggle[aria-pressed="true"] .eye-off{display:block}
+
+/* ---------- Responsive ---------- */
+@media(max-width:850px){
+  .login{grid-template-columns:1fr}
+  .brand h1{font-size:2.2rem}
+  .brand .logo{width:6rem;height:6rem}
+}
+
+/* ---------- Mode sombre ---------- */
 .dark-mode .brand{background:#24052a}
+.dark-mode .brand .logo{background:#fff}
+.dark-mode .pw-toggle{color:#b5a8ba}
+.dark-mode .pw-toggle:hover{background:#ffffff1a;color:#f0b98f}
