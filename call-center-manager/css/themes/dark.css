@@ -1,0 +1,31 @@
+[data-theme="dark"] {
+  --bg-app:         #050405;
+  --bg-surface:     #0e0a12;
+  --bg-surface-2:   #17101d;
+  --bg-surface-3:   #241529;
+  --bg-elevated:    #2e1a35;
+
+  --border-subtle:  rgba(120, 8, 134, 0.18);
+  --border-default: rgba(120, 8, 134, 0.35);
+  --border-strong:  #780886;
+
+  --text-primary:   #FFFFFF;
+  --text-secondary: #d5c9de;
+  --text-muted:     #8f7fa3;
+  --text-inverse:   #050405;
+
+  --accent:         #780886;
+  --accent-hover:   #560260;
+  --accent-soft:    rgba(120, 8, 134, 0.20);
+
+  --accent-2:       #823E08;
+  --accent-2-hover: #a54e0a;
+
+  --success:        #00d4aa;
+  --warning:        #ffa502;
+  --danger:         #ff4757;
+  --info:           #6c5ce7;
+
+  --scrollbar-thumb: #2e1a35;
+  --scrollbar-track: transparent;
+}

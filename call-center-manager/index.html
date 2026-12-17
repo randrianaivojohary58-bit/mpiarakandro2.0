@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Call Center Manager</title>
+<style>
+/* ============================================================
+   VARIABLES GLOBALES — PALETTE DU LOGO
+   ============================================================ */
+:root {
+  --brand-black:        #050405;
+  --brand-copper:       #823E08;
+  --brand-violet-deep:  #560260;
+  --brand-violet-light: #780886;
+  --brand-white:        #FFFFFF;
+
+  --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  --font-size-xs: 11px;
+  --font-size-sm: 13px;
+  --font-size-md: 14px;
+  --font-size-lg: 16px;
+  --font-size-xl: 24px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+  --shadow-soft: 0 4px 18px rgba(0,0,0,0.25);
+  --shadow-strong: 0 10px 40px rgba(0,0,0,0.45);
+
+  --transition-fast: 0.15s ease;
+  --transition-base: 0.25s ease;
+  --transition-slow: 0.4s ease;
+
+  --sidebar-width: 240px;
+  --sidebar-width-collapsed: 70px;
+}
+
+[data-theme="dark"] {
+  --bg-app:         #050405;
+  --bg-surface:     #0e0a12;
+  --bg-surface-2:   #17101d;
+  --bg-surface-3:   #241529;
+  --bg-elevated:    #2e1a35;
+  --border-subtle:  rgba(120, 8, 134, 0.18);
+  --border-default: rgba(120, 8, 134, 0.35);
+  --border-strong:  #780886;
+  --text-primary:   #FFFFFF;
+  --text-secondary: #d5c9de;
+  --text-muted:     #8f7fa3;
+  --text-inverse:   #050405;
+  --accent:         #780886;
+  --accent-hover:   #560260;
+  --accent-soft:    rgba(120, 8, 134, 0.20);
+  --accent-2:       #823E08;
+  --accent-2-hover: #a54e0a;
+  --success:        #00d4aa;
+  --warning:        #ffa502;
+  --danger:         #ff4757;
+  --info:           #6c5ce7;
+  --scrollbar-thumb: #2e1a35;
+  --scrollbar-track: transparent;
+}
+
+[data-theme="light"] {
+  --bg-app:         #f6f2f8;
+  --bg-surface:     #ffffff;
+  --bg-surface-2:   #faf6fc;
+  --bg-surface-3:   #f1e7f6;
+  --bg-elevated:    #ffffff;
+  --border-subtle:  rgba(86, 2, 96, 0.12);
+  --border-default: rgba(86, 2, 96, 0.25);
+  --border-strong:  #560260;
+  --text-primary:   #1a0f20;
+  --text-secondary: #4a3552;
+  --text-muted:     #7a6885;
+  --text-inverse:   #FFFFFF;
+  --accent:         #780886;
+  --accent-hover:   #560260;
+  --accent-soft:    rgba(120, 8, 134, 0.12);
+  --accent-2:       #823E08;
+  --accent-2-hover: #a54e0a;
+  --success:        #00a88a;
+  --warning:        #e08c00;
+  --danger:         #e0303f;
+  --info:           #5a4bd1;
+  --scrollbar-thumb: #d6c4e0;
+  --scrollbar-track: transparent;
+}
+
+/* RESET */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: var(--font-family);
+  background: var(--bg-app);
+  color: var(--text-primary);
+  transition: background var(--transition-base), color var(--transition-base);
+}
+button, input { font-family: inherit; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 3px; }
+
+h1, h2, h3 { font-weight: 600; color: var(--text-primary); line-height: 1.3; }
+h1 { font-size: var(--font-size-lg); }
+h2 { font-size: 15px; }
+
+/* ============================================================
+   LOGIN
+   ============================================================ */
+.login-screen {
+  position: fixed; inset: 0;
+  background: var(--bg-app);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 2000; padding: var(--space-5);
+  overflow-y: auto;
+}
+.login-screen.hidden { display: none; }
+
+.login-container {
+  width: 100%; max-width: 460px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-strong);
+  animation: fadeInUp 0.4s ease;
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.login-logo {
+  display: flex; align-items: center; justify-content: center;
+  gap: var(--space-3); margin-bottom: var(--space-5);
+}
+.login-logo .logo-icon {
+  width: 48px; height: 48px;
+  background: linear-gradient(135deg, var(--brand-violet-deep), var(--brand-violet-light));
+  border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 22px; color: var(--brand-white);
+}
+.login-logo .logo-text { font-size: 22px; font-weight: 700; color: var(--text-primary); }
+.login-logo .logo-text span { color: var(--brand-violet-light); }
+
+.login-title { text-align: center; font-size: 18px; font-weight: 600; margin-bottom: var(--space-2); }
+.login-subtitle { text-align: center; font-size: var(--font-size-sm); color: var(--text-muted); margin-bottom: var(--space-5); }
+
+.form-group { margin-bottom: var(--space-4); }
+.form-group label { display: block; font-size: var(--font-size-sm); font-weight: 600; color: var(--text-secondary); margin-bottom: var(--space-2); }
+.form-group input {
+  width: 100%; padding: 12px var(--space-4);
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  color: var(--text-primary); font-size: var(--font-size-md);
+  outline: none; transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+.form-group input:focus { border-color: var(--accent); background: var(--bg-surface-3); }
+.form-group input::placeholder { color: var(--text-muted); }
+
+.login-btn {
+  width: 100%; padding: 12px var(--space-4);
+  background: var(--accent); color: var(--brand-white);
+  border: none; border-radius: var(--radius-md);
+  font-size: var(--font-size-md); font-weight: 600; cursor: pointer;
+  transition: background var(--transition-fast), transform var(--transition-fast);
+  margin-top: var(--space-2);
+}
+.login-btn:hover { background: var(--accent-hover); }
+.login-btn:active { transform: scale(0.98); }
+
+.login-error {
+  background: rgba(255, 71, 87, 0.15);
+  border: 1px solid var(--danger); color: var(--danger);
+  padding: var(--space-3); border-radius: var(--radius-md);
+  font-size: var(--font-size-sm); margin-bottom: var(--space-4);
+  display: none;
+}
+.login-error.show { display: block; }
+
+.login-demo { margin-top: var(--space-5); padding-top: var(--space-5); border-top: 1px solid var(--border-subtle); }
+.login-demo-title {
+  font-size: var(--font-size-xs); text-transform: uppercase; letter-spacing: 1px;
+  color: var(--text-muted); text-align: center; margin-bottom: var(--space-3);
+}
+.demo-accounts { display: flex; flex-direction: column; gap: var(--space-2); }
+.demo-account {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  cursor: pointer; transition: all var(--transition-fast);
+}
+.demo-account:hover { border-color: var(--accent); background: var(--accent-soft); transform: translateX(4px); }
+.demo-account .role-icon {
+  width: 36px; height: 36px; border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+.demo-account .role-icon.admin { background: linear-gradient(135deg, #780886, #560260); }
+.demo-account .role-icon.mailing { background: linear-gradient(135deg, #823E08, #a54e0a); }
+.demo-account .role-icon.gold { background: linear-gradient(135deg, #00d4aa, #00a88a); }
+.demo-account .role-info { flex: 1; min-width: 0; }
+.demo-account .role-name { font-size: var(--font-size-sm); font-weight: 600; color: var(--text-primary); }
+.demo-account .role-creds { font-size: var(--font-size-xs); color: var(--text-muted); font-family: 'Courier New', monospace; margin-top: 2px; }
+.demo-account .role-arrow { color: var(--text-muted); font-size: 14px; transition: transform var(--transition-fast); }
+.demo-account:hover .role-arrow { transform: translateX(4px); color: var(--accent); }
+
+/* ============================================================
+   APP
+   ============================================================ */
+.app-container { display: flex; height: 100vh; width: 100%; }
+.app-container.hidden { display: none; }
+.main-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+/* SIDEBAR */
+.sidebar {
+  width: var(--sidebar-width);
+  background: var(--bg-surface-2);
+  border-right: 1px solid var(--border-subtle);
+  display: flex; flex-direction: column;
+  padding: var(--space-5) 0;
+  flex-shrink: 0;
+  transition: width var(--transition-base), background var(--transition-base);
+  overflow: hidden; position: relative;
+}
+.sidebar.collapsed { width: var(--sidebar-width-collapsed); }
+
+.sidebar-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 var(--space-4) 20px var(--space-5);
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: var(--space-5); gap: var(--space-2);
+}
+.logo { display: flex; align-items: center; min-width: 0; flex: 1; overflow: hidden; }
+.logo-icon {
+  width: 36px; height: 36px; min-width: 36px;
+  background: linear-gradient(135deg, var(--brand-violet-deep), var(--brand-violet-light));
+  border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 18px; color: var(--brand-white);
+  transition: transform var(--transition-base);
+}
+.logo-text {
+  font-size: 18px; font-weight: 700; color: var(--text-primary);
+  margin-left: var(--space-3); white-space: nowrap;
+  opacity: 1; max-width: 160px;
+  transition: opacity var(--transition-base), max-width var(--transition-base);
+}
+.logo-text span { color: var(--brand-violet-light); }
+.sidebar.collapsed .logo-text { opacity: 0; max-width: 0; margin-left: 0; }
+.sidebar.collapsed .logo-icon { transform: scale(0.95); }
+
+.sidebar-toggle {
+  width: 28px; height: 28px; min-width: 28px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-3);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; transition: all var(--transition-fast);
+}
+.sidebar-toggle:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.sidebar-toggle .arrow { transition: transform var(--transition-base); display: inline-block; }
+.sidebar.collapsed .sidebar-toggle .arrow { transform: rotate(180deg); }
+
+.sidebar.collapsed .nav-item { justify-content: center; padding: var(--space-3); margin: 2px var(--space-2); }
+.sidebar.collapsed .nav-item span:not(.icon) { display: none; }
+.sidebar.collapsed .nav-item .icon { margin-right: 0; }
+.sidebar.collapsed .nav-section { display: none; }
+.sidebar.collapsed .agent-status .info { display: none; }
+.sidebar.collapsed .agent-status { justify-content: center; }
+
+.nav-item {
+  display: flex; align-items: center;
+  padding: var(--space-3) var(--space-5);
+  margin: 2px var(--space-2);
+  border-radius: var(--radius-md); cursor: pointer;
+  color: var(--text-muted); font-size: var(--font-size-md);
+  font-weight: 500; white-space: nowrap; overflow: hidden;
+  transition: all var(--transition-fast), padding var(--transition-base);
+}
+.nav-item:hover { background: var(--bg-surface-3); color: var(--text-primary); }
+.nav-item.active { background: var(--accent-soft); color: var(--accent); border-left: 3px solid var(--accent); }
+.nav-item .icon { margin-right: var(--space-3); font-size: 18px; width: 24px; text-align: center; flex-shrink: 0; }
+.nav-section {
+  margin-top: var(--space-5); padding: 0 var(--space-5);
+  font-size: var(--font-size-xs); text-transform: uppercase; letter-spacing: 1px;
+  color: var(--text-muted); margin-bottom: var(--space-2);
+  white-space: nowrap; overflow: hidden;
+}
+
+.sidebar-footer {
+  margin-top: auto; padding: var(--space-5);
+  border-top: 1px solid var(--border-subtle);
+  transition: padding var(--transition-base);
+}
+.sidebar.collapsed .sidebar-footer { padding: var(--space-3); }
+.agent-status {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-3); background: var(--bg-surface-3);
+  border-radius: var(--radius-md);
+}
+.status-dot {
+  width: 10px; height: 10px; min-width: 10px; border-radius: 50%;
+  background: var(--success); animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+.agent-status .info { min-width: 0; overflow: hidden; }
+.agent-status .info .name {
+  font-size: var(--font-size-sm); font-weight: 600; color: var(--text-primary);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.agent-status .info .state { font-size: var(--font-size-xs); color: var(--text-muted); }
+
+.logout-btn {
+  width: 100%; margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: transparent; border: 1px solid var(--border-default);
+  border-radius: var(--radius-md); color: var(--text-secondary);
+  cursor: pointer; font-size: var(--font-size-xs); font-weight: 600;
+  display: flex; align-items: center; justify-content: center; gap: var(--space-2);
+  transition: all var(--transition-fast);
+}
+.logout-btn:hover { border-color: var(--danger); color: var(--danger); background: rgba(255, 71, 87, 0.1); }
+.sidebar.collapsed .logout-btn span:not(:first-child) { display: none; }
+
+/* TOPBAR */
+.topbar {
+  height: 64px; background: var(--bg-surface-2);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 25px; flex-shrink: 0;
+}
+.topbar-left h1 { font-size: 18px; font-weight: 600; color: var(--text-primary); }
+.topbar-left p { font-size: var(--font-size-sm); color: var(--text-muted); margin-top: 2px; }
+.topbar-right { display: flex; align-items: center; gap: var(--space-4); }
+
+.role-badge {
+  padding: 4px 10px; background: var(--accent-soft);
+  border: 1px solid var(--accent); border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs); font-weight: 600; color: var(--accent);
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.avatar {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--brand-violet-deep), var(--brand-copper));
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; color: var(--brand-white); font-size: var(--font-size-md);
+  cursor: pointer;
+}
+
+/* BUTTONS */
+.btn {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md); border: none; cursor: pointer;
+  font-size: var(--font-size-sm); font-weight: 600;
+  transition: all var(--transition-fast);
+  display: inline-flex; align-items: center; gap: var(--space-2);
+}
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary { background: var(--accent); color: var(--brand-white); }
+.btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+.btn-outline { background: transparent; border: 1px solid var(--border-default); color: var(--text-secondary); }
+.btn-outline:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+
+/* THEME TOGGLE */
+.theme-toggle {
+  width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface-3); color: var(--text-primary);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-size: 18px; position: relative; overflow: hidden;
+  transition: all var(--transition-base);
+}
+.theme-toggle:hover { border-color: var(--accent); background: var(--accent-soft); transform: rotate(15deg) scale(1.05); }
+.theme-toggle .icon-sun, .theme-toggle .icon-moon {
+  position: absolute;
+  transition: transform var(--transition-slow), opacity var(--transition-base);
+}
+[data-theme="dark"] .theme-toggle .icon-sun { transform: translateY(0); opacity: 1; }
+[data-theme="dark"] .theme-toggle .icon-moon { transform: translateY(24px); opacity: 0; }
+[data-theme="light"] .theme-toggle .icon-sun { transform: translateY(-24px); opacity: 0; }
+[data-theme="light"] .theme-toggle .icon-moon { transform: translateY(0); opacity: 1; }
+
+/* ============================================================
+   DASHBOARD LAYOUT
+   ============================================================ */
+.dashboard {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-5);
+}
+
+.dash-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: var(--space-5); flex-wrap: wrap; gap: var(--space-3);
+}
+.dash-header-title h2 { font-size: 20px; font-weight: 700; color: var(--text-primary); }
+.dash-header-title p { font-size: var(--font-size-sm); color: var(--text-muted); margin-top: 4px; }
+
+.period-filters {
+  display: flex; gap: var(--space-2);
+  background: var(--bg-surface-2);
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+}
+.period-btn {
+  padding: var(--space-2) var(--space-4);
+  background: transparent; border: none;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted); cursor: pointer;
+  font-size: var(--font-size-sm); font-weight: 600;
+  transition: all var(--transition-fast);
+}
+.period-btn:hover { color: var(--text-primary); }
+.period-btn.active {
+  background: var(--accent); color: var(--brand-white);
+}
+
+/* KPI CARDS (4 niveaux) */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+.kpi-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  position: relative;
+  overflow: hidden;
+  transition: all var(--transition-base);
+}
+.kpi-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 3px;
+}
+.kpi-card.level-red::before { background: var(--danger); }
+.kpi-card.level-green::before { background: var(--success); }
+.kpi-card.level-violet::before { background: var(--brand-violet-light); }
+.kpi-card.level-gold::before { background: linear-gradient(90deg, #ffd700, #ffa502); }
+
+.kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-soft); }
+
+.kpi-label {
+  font-size: var(--font-size-xs); text-transform: uppercase;
+  letter-spacing: 0.5px; color: var(--text-muted);
+  margin-bottom: var(--space-2);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.kpi-value {
+  font-size: 32px; font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1;
+  margin-bottom: var(--space-2);
+}
+.kpi-target {
+  font-size: var(--font-size-xs); color: var(--text-muted);
+  display: flex; align-items: center; gap: var(--space-2);
+}
+.kpi-level {
+  display: inline-block; padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.kpi-level.red { background: rgba(255,71,87,0.15); color: var(--danger); }
+.kpi-level.green { background: rgba(0,212,170,0.15); color: var(--success); }
+.kpi-level.violet { background: rgba(120,8,134,0.20); color: var(--brand-violet-light); }
+.kpi-level.gold { background: linear-gradient(135deg, rgba(255,215,0,0.2), rgba(255,165,2,0.2)); color: #ffa502; }
+
+/* SECTION GRID */
+.section-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-5);
+  margin-bottom: var(--space-5);
+}
+.section-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+.panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: background var(--transition-base), border-color var(--transition-base);
+}
+.panel-header {
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.panel-header h3 {
+  font-size: var(--font-size-md); font-weight: 600;
+  color: var(--text-primary);
+  display: flex; align-items: center; gap: var(--space-2);
+}
+.panel-body { padding: var(--space-5); }
+.panel-body.no-pad { padding: 0; }
+
+.badge {
+  background: var(--accent); color: var(--brand-white);
+  font-size: var(--font-size-xs); padding: 2px var(--space-2);
+  border-radius: var(--radius-pill); font-weight: 600;
+}
+.badge.red { background: var(--danger); }
+.badge.green { background: var(--success); color: var(--brand-black); }
+
+/* TABLE */
+.data-table {
+  width: 100%; border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+.data-table th {
+  text-align: left;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-xs);
+  text-transform: uppercase; letter-spacing: 0.5px;
+  color: var(--text-muted); font-weight: 600;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface-2);
+}
+.data-table td {
+  padding: var(--space-3) var(--space-4);
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: var(--bg-surface-2); }
+.data-table .rank {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; border-radius: 50%;
+  font-weight: 700; font-size: var(--font-size-xs);
+  background: var(--bg-surface-3); color: var(--text-secondary);
+}
+.data-table .rank.gold { background: linear-gradient(135deg, #ffd700, #ffa502); color: var(--brand-black); }
+.data-table .rank.silver { background: linear-gradient(135deg, #c0c0c0, #a0a0a0); color: var(--brand-black); }
+.data-table .rank.bronze { background: linear-gradient(135deg, #cd7f32, #a06520); color: var(--brand-white); }
+
+.progress-bar {
+  height: 6px; background: var(--bg-surface-3);
+  border-radius: 3px; overflow: hidden;
+  width: 80px; display: inline-block; vertical-align: middle;
+  margin-right: var(--space-2);
+}
+.progress-bar .fill {
+  height: 100%; background: var(--accent);
+  border-radius: 3px; transition: width 0.5s ease;
+}
+.progress-bar .fill.success { background: var(--success); }
+.progress-bar .fill.warning { background: var(--warning); }
+.progress-bar .fill.danger { background: var(--danger); }
+
+/* ALERTES */
+.alert-list { display: flex; flex-direction: column; gap: var(--space-3); }
+.alert-item {
+  display: flex; align-items: flex-start; gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--bg-surface-2);
+  border-radius: var(--radius-md);
+  border-left: 3px solid var(--warning);
+}
+.alert-item.danger { border-left-color: var(--danger); }
+.alert-item.info { border-left-color: var(--info); }
+.alert-item.success { border-left-color: var(--success); }
+.alert-item .alert-icon { font-size: 18px; flex-shrink: 0; }
+.alert-item .alert-content { flex: 1; }
+.alert-item .alert-title {
+  font-size: var(--font-size-sm); font-weight: 600;
+  color: var(--text-primary); margin-bottom: 2px;
+}
+.alert-item .alert-desc { font-size: var(--font-size-xs); color: var(--text-muted); }
+
+/* TEAM CARD */
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-4);
+}
+.team-card {
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  transition: all var(--transition-base);
+}
+.team-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.team-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: var(--space-3);
+}
+.team-name { font-size: var(--font-size-md); font-weight: 700; color: var(--text-primary); }
+.team-score {
+  font-size: 20px; font-weight: 800; color: var(--accent);
+}
+.team-members { font-size: var(--font-size-xs); color: var(--text-muted); margin-bottom: var(--space-3); }
+.team-stats {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+.team-stat { font-size: var(--font-size-xs); color: var(--text-secondary); }
+.team-stat b { color: var(--text-primary); display: block; font-size: var(--font-size-sm); }
+
+/* REMINDERS */
+.reminder-list { display: flex; flex-direction: column; gap: var(--space-2); }
+.reminder-item {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--bg-surface-2);
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+}
+.reminder-item:hover { background: var(--bg-surface-3); }
+.reminder-item.late { border-left: 3px solid var(--danger); }
+.reminder-item.soon { border-left: 3px solid var(--warning); }
+.reminder-item .r-time {
+  font-size: var(--font-size-xs); font-weight: 700;
+  color: var(--text-primary); min-width: 50px;
+}
+.reminder-item .r-info { flex: 1; }
+.reminder-item .r-name { font-size: var(--font-size-sm); font-weight: 600; color: var(--text-primary); }
+.reminder-item .r-desc { font-size: var(--font-size-xs); color: var(--text-muted); }
+.reminder-item .r-badge {
+  font-size: 10px; padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  font-weight: 700; text-transform: uppercase;
+}
+.reminder-item.late .r-badge { background: rgba(255,71,87,0.15); color: var(--danger); }
+.reminder-item.soon .r-badge { background: rgba(255,165,2,0.15); color: var(--warning); }
+
+/* CHART (barres simples) */
+.chart-bars {
+  display: flex; align-items: flex-end;
+  height: 160px; gap: var(--space-2);
+  padding: var(--space-3) 0;
+}
+.chart-bar-wrap {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; gap: var(--space-2);
+  height: 100%; justify-content: flex-end;
+}
+.chart-bar {
+  width: 100%; max-width: 40px;
+  background: linear-gradient(180deg, var(--accent), var(--accent-hover));
+  border-radius: 4px 4px 0 0;
+  min-height: 4px;
+  transition: height 0.5s ease;
+  position: relative;
+}
+.chart-bar:hover { opacity: 0.8; }
+.chart-bar-label {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* SALES LIST */
+.sales-list { display: flex; flex-direction: column; gap: var(--space-2); }
+.sale-item {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--bg-surface-2);
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+}
+.sale-item:hover { background: var(--bg-surface-3); }
+.sale-item .s-icon {
+  width: 36px; height: 36px; border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0;
+}
+.sale-item .s-info { flex: 1; min-width: 0; }
+.sale-item .s-name { font-size: var(--font-size-sm); font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sale-item .s-desc { font-size: var(--font-size-xs); color: var(--text-muted); }
+.sale-item .s-amount { font-size: var(--font-size-sm); font-weight: 700; color: var(--success); flex-shrink: 0; }
+.sale-item .s-status {
+  font-size: 10px; padding: 2px 8px;
+  border-radius: var(--radius-pill); font-weight: 700;
+  text-transform: uppercase; flex-shrink: 0;
+}
+.s-status.pending { background: rgba(255,165,2,0.15); color: var(--warning); }
+.s-status.confirmed { background: rgba(0,212,170,0.15); color: var(--success); }
+.s-status.delivered { background: var(--accent-soft); color: var(--accent); }
+
+/* NOTIFICATIONS */
+.notification {
+  position: fixed; top: 20px; right: 20px;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  padding: 14px var(--space-5);
+  display: flex; align-items: center; gap: var(--space-3);
+  box-shadow: var(--shadow-strong);
+  transform: translateX(400px);
+  transition: transform 0.3s ease;
+  z-index: 3000; max-width: 320px;
+}
+.notification.show { transform: translateX(0); }
+.notification .notif-icon { font-size: 20px; }
+.notification .notif-text { font-size: var(--font-size-sm); color: var(--text-primary); }
+
+/* RESPONSIVE */
+@media (max-width: 1200px) {
+  .section-grid.cols-3 { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 1024px) {
+  .section-grid { grid-template-columns: 1fr; }
+  .section-grid.cols-3 { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .dashboard { padding: var(--space-3); }
+  .topbar { padding: 0 15px; }
+  .topbar-left h1 { font-size: 15px; }
+  .sidebar { position: fixed; z-index: 100; height: 100vh; }
+  .sidebar.collapsed { width: 0; padding: 0; border: none; }
+  .dash-header { flex-direction: column; align-items: stretch; }
+  .period-filters { overflow-x: auto; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     LOGIN
+     ============================================================ -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-container">
+    <div class="login-logo">
+      <div class="logo-icon">LC</div>
+      <div class="logo-text">Live<span>Creator</span></div>
+    </div>
+    <div class="login-title">Connexion</div>
+    <div class="login-subtitle">Accédez à votre espace Call Center Manager</div>
+    <div class="login-error" id="loginError">❌ Identifiants incorrects</div>
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="loginUsername">Nom d'utilisateur</label>
+        <input type="text" id="loginUsername" placeholder="ex: admin" autocomplete="username" required>
+      </div>
+      <div class="form-group">
+        <label for="loginPassword">Mot de passe</label>
+        <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="login-btn">Se connecter</button>
+    </form>
+    <div class="login-demo">
+      <div class="login-demo-title">Comptes de démonstration</div>
+      <div class="demo-accounts">
+        <div class="demo-account" data-user="admin" data-pass="Admin@2026">
+          <div class="role-icon admin">👑</div>
+          <div class="role-info">
+            <div class="role-name">Administrateur</div>
+            <div class="role-creds">admin / Admin@2026</div>
+          </div>
+          <div class="role-arrow">→</div>
+        </div>
+        <div class="demo-account" data-user="mailing" data-pass="Mail@2026">
+          <div class="role-icon mailing">📧</div>
+          <div class="role-info">
+            <div class="role-name">Agent Mailing</div>
+            <div class="role-creds">mailing / Mail@2026</div>
+          </div>
+          <div class="role-arrow">→</div>
+        </div>
+        <div class="demo-account" data-user="gold" data-pass="Gold@2026">
+          <div class="role-icon gold">⭐</div>
+          <div class="role-info">
+            <div class="role-name">Agent Gold Caller</div>
+            <div class="role-creds">gold / Gold@2026</div>
+          </div>
+          <div class="role-arrow">→</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     APP
+     ============================================================ -->
+<div class="app-container hidden" id="appContainer">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 id="pageTitle">Tableau de bord</h1>
+        <p id="pageSubtitle">Vue d'ensemble</p>
+      </div>
+      <div class="topbar-right">
+        <span class="role-badge" id="roleBadge">Agent</span>
+        <button class="theme-toggle" id="themeToggle" title="Changer de thème">
+          <span class="icon-sun">☀️</span>
+          <span class="icon-moon">🌙</span>
+        </button>
+        <div class="avatar" id="userAvatar">U</div>
+      </div>
+    </header>
+    <div class="dashboard" id="dashboardRoot"></div>
+  </main>
+</div>
+
+<div class="notification" id="notification">
+  <div class="notif-icon" id="notifIcon">🔔</div>
+  <div class="notif-text" id="notifText">Notification</div>
+</div>
+
+<script>
+/* ============================================================
+   CONFIG
+   ============================================================ */
+const CONFIG = {
+  APP_NAME: 'Call Center Manager',
+  VERSION: '1.0.0',
+  STORAGE_PREFIX: 'ccm-',
+  SHIFTS: [
+    { code: 'T1', start: 10, end: 12, label: '10h-12h' },
+    { code: 'T2', start: 13, end: 15, label: '13h-15h' },
+    { code: 'T3', start: 15, end: 17, label: '15h15-17h' },
+    { code: 'T4', start: 17, end: 19, label: '17h15-19h' }
+  ],
+  DEFAULT_THEME: 'dark'
+};
+
+/* ============================================================
+   COMPTES
+   ============================================================ */
+const DEMO_ACCOUNTS = [
+  { username: 'admin', password: 'Admin@2026', fullName: 'Admin Principal', role: 'admin', roleLabel: 'Administrateur', initials: 'AD', teamId: null, teamName: 'Direction' },
+  { username: 'mailing', password: 'Mail@2026', fullName: 'Agent Mailing', role: 'agent_mailing', roleLabel: 'Agent Mailing', initials: 'AM', teamId: 'team-1', teamName: 'Équipe 1' },
+  { username: 'gold', password: 'Gold@2026', fullName: 'Agent Gold Caller', role: 'agent_gold_caller', roleLabel: 'Agent Gold Caller', initials: 'AG', teamId: 'team-1', teamName: 'Équipe 1' }
+];
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const State = {
+  user: null,
+  isAuthenticated: false,
+  sidebarCollapsed: false,
+  period: 'day',
+  ui: { theme: CONFIG.DEFAULT_THEME, currentView: 'dashboard' }
+};
+
+/* ============================================================
+   DATA MOCK PAR RÔLE
+   ============================================================ */
+const MOCK = {
+  admin: {
+    kpis: [
+      { label: 'Appels totaux', value: 1247, unit: '', target: '1000', level: 'violet', icon: '📞' },
+      { label: 'Ventes', value: 87, unit: '', target: '80', level: 'gold', icon: '💰' },
+      { label: 'Taux conversion', value: 68, unit: '%', target: '60%', level: 'green', icon: '📈' },
+      { label: 'Revenus', value: 4250000, unit: 'Ar', target: '4M', level: 'gold', icon: '💵', format: 'currency' }
+    ],
+    teams: [
+      { id: 'team-1', name: 'Équipe 1', score: 92, members: 3, calls: 248, sales: 18, conversion: 72 },
+      { id: 'team-2', name: 'Équipe 2', score: 88, members: 3, calls: 231, sales: 16, conversion: 69 },
+      { id: 'team-3', name: 'Équipe 3', score: 85, members: 3, calls: 225, sales: 15, conversion: 66 },
+      { id: 'team-4', name: 'Équipe 4', score: 78, members: 3, calls: 214, sales: 13, conversion: 60 },
+      { id: 'team-5', name: 'Équipe 5', score: 74, members: 3, calls: 198, sales: 11, conversion: 55 }
+    ],
+    agents: [
+      { rank: 1, name: 'Agent 01', team: 'Équipe 1', role: 'Gold', calls: 68, sales: 8, score: 98 },
+      { rank: 2, name: 'Agent 02', team: 'Équipe 1', role: 'Mailing', calls: 55, sales: 6, score: 94 },
+      { rank: 3, name: 'Agent 03', team: 'Équipe 2', role: 'Gold', calls: 62, sales: 7, score: 91 },
+      { rank: 4, name: 'Agent 04', team: 'Équipe 2', role: 'Mailing', calls: 50, sales: 5, score: 87 },
+      { rank: 5, name: 'Agent 05', team: 'Équipe 3', role: 'Gold', calls: 58, sales: 6, score: 84 }
+    ],
+    shifts: [
+      { code: 'T1', label: '10h-12h', activities: 245, pct: 82 },
+      { code: 'T2', label: '13h-15h', activities: 312, pct: 95 },
+      { code: 'T3', label: '15h15-17h', activities: 287, pct: 88 },
+      { code: 'T4', label: '17h15-19h', activities: 203, pct: 72 }
+    ],
+    sales: [
+      { name: 'Sophie Martin', desc: 'Pack Premium', amount: 350000, status: 'delivered' },
+      { name: 'Thomas Dubois', desc: 'Pack Standard', amount: 180000, status: 'confirmed' },
+      { name: 'Camille Laurent', desc: 'Pack Premium', amount: 350000, status: 'pending' },
+      { name: 'Lucas Moreau', desc: 'Pack Basic', amount: 95000, status: 'confirmed' }
+    ],
+    alerts: [
+      { type: 'danger', icon: '⚠️', title: 'Paiement à vérifier', desc: 'Vente #128 - Camille Laurent (350 000 Ar)' },
+      { type: 'warning', icon: '⏰', title: '3 relances en retard', desc: 'Équipe 4 - Agent 05' },
+      { type: 'info', icon: '📊', title: 'Rapport hebdomadaire prêt', desc: 'Semaine 50 - Export disponible' },
+      { type: 'success', icon: '✅', title: 'Objectif Équipe 1 atteint', desc: 'Score 92/100 ce mois' }
+    ]
+  },
+
+  mailing: {
+    kpis: [
+      { label: 'Prospects affectés', value: 24, unit: '', target: '20', level: 'violet', icon: '👥' },
+      { label: 'Conversations', value: 156, unit: '', target: '150', level: 'green', icon: '💬' },
+      { label: 'Taux conversion', value: 42, unit: '%', target: '50%', level: 'red', icon: '📈' },
+      { label: 'Ventes associées', value: 8, unit: '', target: '10', level: 'violet', icon: '💰' }
+    ],
+    reminders: [
+      { time: '09:30', name: 'Sophie Martin', desc: 'Relance conversation - Statut: Intéressée', type: 'late', badge: 'En retard' },
+      { time: '10:15', name: 'Marc Bernard', desc: 'Relance - Statut: À relancer', type: 'late', badge: 'En retard' },
+      { time: '14:00', name: 'Thomas Dubois', desc: 'Premier contact - Statut: Nouveau', type: 'soon', badge: 'Bientôt' },
+      { time: '15:45', name: 'Camille Laurent', desc: 'Relance - Statut: En attente réponse', type: 'soon', badge: 'Bientôt' }
+    ],
+    prospects: [
+      { name: 'Sophie Martin', status: 'Intéressée', last: 'Il y a 2h', color: 'green' },
+      { name: 'Thomas Dubois', status: 'Nouveau', last: 'Il y a 5h', color: 'violet' },
+      { name: 'Camille Laurent', status: 'En attente', last: 'Hier', color: 'warning' },
+      { name: 'Lucas Moreau', status: 'À relancer', last: 'Il y a 1j', color: 'warning' }
+    ],
+    sales: [
+      { name: 'Sophie Martin', desc: 'Pack Premium', amount: 350000, status: 'pending' },
+      { name: 'Lucas Moreau', desc: 'Pack Basic', amount: 95000, status: 'confirmed' }
+    ]
+  },
+
+  gold: {
+    kpis: [
+      { label: 'Prospects affectés', value: 18, unit: '', target: '15', level: 'green', icon: '👥' },
+      { label: 'Appels passés', value: 142, unit: '', target: '120', level: 'violet', icon: '📞' },
+      { label: 'Durée moyenne', value: '4:32', unit: '', target: '4:00', level: 'gold', icon: '⏱️' },
+      { label: 'Ventes associées', value: 12, unit: '', target: '10', level: 'gold', icon: '💰' }
+    ],
+    callResults: [
+      { label: 'Répondu', value: 68, pct: 48, color: 'success' },
+      { label: 'Sans réponse', value: 32, pct: 22, color: 'warning' },
+      { label: 'Rappel demandé', value: 24, pct: 17, color: 'violet' },
+      { label: 'Intéressé', value: 14, pct: 10, color: 'danger' },
+      { label: 'Non intéressé', value: 4, pct: 3, color: 'danger' }
+    ],
+    callbacks: [
+      { time: '10:30', name: 'Sophie Martin', desc: 'Rappel demandé - 2ème appel', type: 'soon', badge: 'Aujourd\'hui' },
+      { time: '14:00', name: 'Marc Bernard', desc: 'Rappel - Décision produit', type: 'soon', badge: 'Bientôt' },
+      { time: '16:15', name: 'Julie Roux', desc: 'Relance suite devis', type: 'late', badge: 'En retard' }
+    ],
+    prospects: [
+      { name: 'Sophie Martin', status: 'Rappel', last: 'Il y a 30min', color: 'warning' },
+      { name: 'Thomas Dubois', status: 'Intéressé', last: 'Il y a 2h', color: 'green' },
+      { name: 'Camille Laurent', status: 'Non intéressé', last: 'Il y a 1j', color: 'danger' },
+      { name: 'Lucas Moreau', status: 'À rappeler', last: 'Il y a 3h', color: 'warning' }
+    ],
+    sales: [
+      { name: 'Sophie Martin', desc: 'Pack Premium', amount: 350000, status: 'delivered' },
+      { name: 'Thomas Dubois', desc: 'Pack Standard', amount: 180000, status: 'confirmed' }
+    ]
+  }
+};
+
+/* ============================================================
+   THEME
+   ============================================================ */
+const ThemeManager = {
+  current: 'dark',
+  init() {
+    const saved = localStorage.getItem(`${CONFIG.STORAGE_PREFIX}theme`);
+    this.current = saved || 'dark';
+    this.apply(this.current);
+    document.getElementById('themeToggle')?.addEventListener('click', () => this.toggle());
+  },
+  apply(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    this.current = theme;
+    localStorage.setItem(`${CONFIG.STORAGE_PREFIX}theme`, theme);
+  },
+  toggle() {
+    this.apply(this.current === 'dark' ? 'light' : 'dark');
+  }
+};
+
+/* ============================================================
+   UTILS
+   ============================================================ */
+let notifTimeout;
+function notify(icon, message) {
+  const el = document.getElementById('notification');
+  document.getElementById('notifIcon').textContent = icon || '🔔';
+  document.getElementById('notifText').textContent = message;
+  el.classList.add('show');
+  clearTimeout(notifTimeout);
+  notifTimeout = setTimeout(() => el.classList.remove('show'), 3000);
+}
+function formatNumber(n) {
+  return new Intl.NumberFormat('fr-FR').format(n);
+}
+function formatCurrency(n) {
+  return new Intl.NumberFormat('fr-FR').format(n) + ' Ar';
+}
+function formatKPIValue(kpi) {
+  if (kpi.format === 'currency') return formatCurrency(kpi.value);
+  if (typeof kpi.value === 'number' && kpi.value >= 1000) return formatNumber(kpi.value);
+  return kpi.value + (kpi.unit || '');
+}
+
+/* ============================================================
+   AUTH
+   ============================================================ */
+const Auth = {
+  init() {
+    const saved = localStorage.getItem(`${CONFIG.STORAGE_PREFIX}session`);
+    if (saved) {
+      try {
+        const user = JSON.parse(saved);
+        this.setSession(user);
+        this.showApp();
+        return;
+      } catch (e) {}
+    }
+    this.showLogin();
+  },
+  login(username, password) {
+    const account = DEMO_ACCOUNTS.find(a =>
+      a.username.toLowerCase() === username.toLowerCase() && a.password === password
+    );
+    if (!account) return false;
+    this.setSession(account);
+    this.showApp();
+    return true;
+  },
+  setSession(account) {
+    State.user = account;
+    State.isAuthenticated = true;
+    localStorage.setItem(`${CONFIG.STORAGE_PREFIX}session`, JSON.stringify(account));
+  },
+  logout() {
+    State.user = null;
+    State.isAuthenticated = false;
+    localStorage.removeItem(`${CONFIG.STORAGE_PREFIX}session`);
+    this.showLogin();
+  },
+  showLogin() {
+    document.getElementById('loginScreen').classList.remove('hidden');
+    document.getElementById('appContainer').classList.add('hidden');
+    document.getElementById('loginError').classList.remove('show');
+    document.getElementById('loginPassword').value = '';
+  },
+  showApp() {
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('appContainer').classList.remove('hidden');
+    document.getElementById('roleBadge').textContent = State.user.roleLabel;
+    document.getElementById('userAvatar').textContent = State.user.initials;
+    renderSidebar();
+    renderDashboard();
+    notify('✅', `Bienvenue, ${State.user.fullName}`);
+  }
+};
+
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
+const NAV_BY_ROLE = {
+  admin: [
+    { view: 'dashboard', icon: '📊', label: 'Dashboard' },
+    { view: 'teams', icon: '👥', label: 'Équipes' },
+    { view: 'agents', icon: '🧑‍💼', label: 'Agents' },
+    { view: 'prospects', icon: '📋', label: 'Prospects' },
+    { section: 'Pilotage' },
+    { view: 'kpis', icon: '🎯', label: 'KPI & Objectifs' },
+    { view: 'sales', icon: '💰', label: 'Ventes & Paiements' },
+    { view: 'reports', icon: '📈', label: 'Rapports' },
+    { section: 'Système' },
+    { view: 'settings', icon: '⚙️', label: 'Paramètres' }
+  ],
+  agent_mailing: [
+    { view: 'dashboard', icon: '📊', label: 'Dashboard' },
+    { view: 'prospects', icon: '📋', label: 'Mes prospects' },
+    { view: 'conversations', icon: '💬', label: 'Conversations' },
+    { view: 'reminders', icon: '⏰', label: 'Relances' },
+    { section: 'Mon activité' },
+    { view: 'sales', icon: '💰', label: 'Mes ventes' },
+    { view: 'kpis', icon: '🎯', label: 'Mes objectifs' }
+  ],
+  agent_gold_caller: [
+    { view: 'dashboard', icon: '📊', label: 'Dashboard' },
+    { view: 'prospects', icon: '📋', label: 'Mes prospects' },
+    { view: 'calls', icon: '📞', label: 'Appels' },
+    { view: 'callbacks', icon: '🔁', label: 'Rappels' },
+    { section: 'Mon activité' },
+    { view: 'sales', icon: '💰', label: 'Mes ventes' },
+    { view: 'kpis', icon: '🎯', label: 'Mes objectifs' }
+  ]
+};
+
+function renderSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  sidebar.classList.toggle('collapsed', State.sidebarCollapsed);
+  const items = NAV_BY_ROLE[State.user.role] || [];
+
+  sidebar.innerHTML = `
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon">LC</div>
+        <div class="logo-text">Live<span>Creator</span></div>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle" title="Réduire / agrandir">
+        <span class="arrow">◀</span>
+      </button>
+    </div>
+    ${items.map(item => {
+      if (item.section) return `<div class="nav-section">${item.section}</div>`;
+      return `<div class="nav-item${item.view === 'dashboard' ? ' active' : ''}" data-view="${item.view}">
+        <span class="icon">${item.icon}</span>
+        <span>${item.label}</span>
+      </div>`;
+    }).join('')}
+    <div class="sidebar-footer">
+      <div class="agent-status">
+        <div class="status-dot"></div>
+        <div class="info">
+          <div class="name">${State.user.fullName}</div>
+          <div class="state">${State.user.teamName || 'En ligne'}</div>
+        </div>
+      </div>
+      <button class="logout-btn" id="logoutBtn">
+        <span>🚪</span>
+        <span>Déconnexion</span>
+      </button>
+    </div>
+  `;
+
+  document.getElementById('sidebarToggle').addEventListener('click', (e) => {
+    e.stopPropagation();
+    State.sidebarCollapsed = !State.sidebarCollapsed;
+    sidebar.classList.toggle('collapsed', State.sidebarCollapsed);
+    localStorage.setItem(`${CONFIG.STORAGE_PREFIX}sidebar`, State.sidebarCollapsed ? '1' : '0');
+  });
+
+  sidebar.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', () => {
+      sidebar.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      item.classList.add('active');
+      const view = item.dataset.view;
+      State.ui.currentView = view;
+      if (view === 'dashboard') {
+        renderDashboard();
+      } else {
+        renderPlaceholder(view, item.querySelector('span:last-child').textContent);
+      }
+    });
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', () => Auth.logout());
+}
+
+/* ============================================================
+   RENDER DASHBOARD PAR RÔLE
+   ============================================================ */
+function renderDashboard() {
+  const root = document.getElementById('dashboardRoot');
+  const role = State.user.role;
+
+  document.getElementById('pageTitle').textContent = 'Tableau de bord';
+  document.getElementById('pageSubtitle').textContent =
+    role === 'admin' ? 'Vue globale — Toutes les équipes' :
+    role === 'agent_mailing' ? `Espace Mailing — ${State.user.teamName}` :
+    `Espace Gold Caller — ${State.user.teamName}`;
+
+  if (role === 'admin') {
+    root.innerHTML = buildAdminDashboard();
+  } else if (role === 'agent_mailing') {
+    root.innerHTML = buildMailingDashboard();
+  } else {
+    root.innerHTML = buildGoldDashboard();
+  }
+
+  bindPeriodFilters();
+}
+
+function renderPeriodFilters() {
+  return `
+    <div class="period-filters">
+      <button class="period-btn${State.period === 'day' ? ' active' : ''}" data-period="day">Jour</button>
+      <button class="period-btn${State.period === 'week' ? ' active' : ''}" data-period="week">Semaine</button>
+      <button class="period-btn${State.period === 'month' ? ' active' : ''}" data-period="month">Mois</button>
+    </div>
+  `;
+}
+
+function bindPeriodFilters() {
+  document.querySelectorAll('.period-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      State.period = btn.dataset.period;
+      renderDashboard();
+      notify('📅', `Période : ${btn.textContent}`);
+    });
+  });
+}
+
+/* ============================================================
+   DASHBOARD ADMIN
+   ============================================================ */
+function buildAdminDashboard() {
+  const d = MOCK.admin;
+  return `
+    <div class="dash-header">
+      <div class="dash-header-title">
+        <h2>👑 Vue globale Administrateur</h2>
+        <p>Toutes les équipes • Tous les agents • Toutes les activités</p>
+      </div>
+      ${renderPeriodFilters()}
+    </div>
+
+    <div class="kpi-grid">
+      ${d.kpis.map(k => `
+        <div class="kpi-card level-${k.level}">
+          <div class="kpi-label">
+            <span>${k.label}</span>
+            <span class="kpi-level ${k.level}">${k.level === 'gold' ? '★ GOLD' : k.level.toUpperCase()}</span>
+          </div>
+          <div class="kpi-value">${k.icon} ${formatKPIValue(k)}</div>
+          <div class="kpi-target">
+            🎯 Objectif : <b>${k.target}</b>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="section-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <h3>👥 Performance des 5 équipes</h3>
+          <span class="badge">${d.teams.length} équipes</span>
+        </div>
+        <div class="panel-body">
+          <div class="team-grid">
+            ${d.teams.map(t => `
+              <div class="team-card">
+                <div class="team-header">
+                  <div class="team-name">${t.name}</div>
+                  <div class="team-score">${t.score}</div>
+                </div>
+                <div class="team-members">${t.members} agents</div>
+                <div class="team-stats">
+                  <div class="team-stat"><b>${t.calls}</b>Appels</div>
+                  <div class="team-stat"><b>${t.sales}</b>Ventes</div>
+                  <div class="team-stat"><b>${t.conversion}%</b>Conversion</div>
+                  <div class="team-stat"><b>${t.score}/100</b>Score</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3>🏆 Top 5 agents</h3>
+          <span class="badge">Ce mois</span>
+        </div>
+        <div class="panel-body no-pad">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th><th>Agent</th><th>Équipe</th><th>Appels</th><th>Ventes</th><th>Score</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${d.agents.map(a => `
+                <tr>
+                  <td><span class="rank ${a.rank === 1 ? 'gold' : a.rank === 2 ? 'silver' : a.rank === 3 ? 'bronze' : ''}">${a.rank}</span></td>
+                  <td><b>${a.name}</b></td>
+                  <td>${a.team}</td>
+                  <td>${a.calls}</td>
+                  <td>${a.sales}</td>
+                  <td>
+                    <span class="progress-bar"><span class="fill ${a.score >= 90 ? 'success' : a.score >= 80 ? '' : 'warning'}" style="width:${a.score}%"></span></span>
+                    <b>${a.score}</b>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-grid cols-3">
+      <div class="panel">
+        <div class="panel-header">
+          <h3>⏰ Activités par tranche</h3>
+        </div>
+        <div class="panel-body">
+          <div class="chart-bars">
+            ${d.shifts.map(s => `
+              <div class="chart-bar-wrap">
+                <div class="chart-bar" style="height:${s.pct}%"></div>
+                <div class="chart-bar-label">${s.code}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div style="margin-top:15px;">
+            ${d.shifts.map(s => `
+              <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:12px;">
+                <span style="color:var(--text-muted);">${s.label}</span>
+                <b style="color:var(--text-primary);">${s.activities} activités (${s.pct}%)</b>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3>💰 Ventes & Paiements</h3>
+        </div>
+        <div class="panel-body">
+          <div class="sales-list">
+            ${d.sales.map(s => `
+              <div class="sale-item">
+                <div class="s-icon">💰</div>
+                <div class="s-info">
+                  <div class="s-name">${s.name}</div>
+                  <div class="s-desc">${s.desc}</div>
+                </div>
+                <div class="s-amount">${formatCurrency(s.amount)}</div>
+                <div class="s-status ${s.status}">${s.status === 'delivered' ? 'Livré' : s.status === 'confirmed' ? 'Confirmé' : 'En attente'}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3>🔔 Alertes</h3>
+          <span class="badge red">${d.alerts.length}</span>
+        </div>
+        <div class="panel-body">
+          <div class="alert-list">
+            ${d.alerts.map(a => `
+              <div class="alert-item ${a.type}">
+                <div class="alert-icon">${a.icon}</div>
+                <div class="alert-content">
+                  <div class="alert-title">${a.title}</div>
+                  <div class="alert-desc">${a.desc}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ============================================================
+   DASHBOARD MAILING
+   ============================================================ */
+function buildMailingDashboard() {
+  const d = MOCK.mailing;
+  return `
+    <div class="dash-header">
+      <div class="dash-header-title">
+        <h2>📧 Espace Agent Mailing</h2>
+        <p>${State.user.teamName} • Mes prospects • Mes conversations • Mes relances</p>
+      </div>
+      ${renderPeriodFilters()}
+    </div>
+
+    <div class="kpi-grid">
+      ${d.kpis.map(k => `
+        <div class="kpi-card level-${k.level}">
+          <div class="kpi-label">
+            <span>${k.label}</span>
+            <span class="kpi-level ${k.level}">${k.level === 'gold' ? '★ GOLD' : k.level.toUpperCase()}</span>
+          </div>
+          <div class="kpi-value">${k.icon} ${formatKPIValue(k)}</div>
+          <div class="kpi-target">🎯 Objectif : <b>${k.target}</b></div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="section-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <h3>⏰ Relances à faire</h3>
+          <span class="badge red">${d.reminders.filter(r => r.type === 'late').length} en retard</span>
+        </div>
+        <div class="panel-body">
+          <div class="reminder-list">
+            ${d.reminders.map(r => `
+              <div class="reminder-item ${r.type}">
+                <div class="r-time">${r.time}</div>
+                <div class="r-info">
+                  <div class="r-name">${r.name}</div>
+                  <div class="r-desc">${r.desc}</div>
+                </div>
+                <div class="r-badge">${r.badge}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3>👥 Mes prospects</h3>
+          <span class="badge">${d.prospects.length}</span>
+        </div>
+        <div class="panel-body no-pad">
+          <table class="data-table">
+            <thead>
+              <tr><th>Prospect</th><th>Statut</th><th>Dernière activité</th></tr>
+            </thead>
+            <tbody>
+              ${d.prospects.map(p => `
+                <tr>
+                  <td><b>${p.name}</b></td>
+                  <td><span class="kpi-level ${p.color}">${p.status}</span></td>
+                  <td>${p.last}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <h3>💰 Mes ventes associées</h3>
+        </div>
+        <div class="panel-body">
+          <div class="sales-list">
+            ${d.sales.map(s => `
+              <div class="sale-item">
+                <div class="s-icon">💰</div>
+                <div class="s-info">
+                  <div class="s-name">${s.name}</div>
+                  <div class="s-desc">${s.desc}</div>
+                </div>
+                <div class="s-amount">${formatCurrency(s.amount)}</div>
+                <div class="s-status ${s.status}">${s.status === 'confirmed' ? 'Confirmé' : 'En attente'}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3>🎯 Mes objectifs (4 niveaux)</h3>
+        </div>
+        <div class="panel-body">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div style="padding:12px;background:rgba(255,71,87,0.1);border-radius:8px;border-left:3px solid var(--danger);">
+              <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">🔴 Rouge</div>
+              <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Objectif non atteint</div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">&lt; 40 conversations</div>
+            </div>
+            <div style="padding:12px;background:rgba(0,212,170,0.1);border-radius:8px;border-left:3px solid var(--success);">
+              <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">🟢 Vert</div>
+              <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Objectif atteint</div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">≥ 40 conversations</div>
+            </div>
+            <div style="padding:12px;background:var(--accent-soft);border-radius:8px;border-left:3px solid var(--brand-violet-light);">
+              <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">🟣 Violet</div>
+              <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Très bon résultat</div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">≥ 60 conversations</div>
+            </div>
+            <div style="padding:12px;background:linear-gradient(135deg,rgba(255,215,0,0.15),rgba(255,165,2,0.15));border-radius:8px;border-left:3px solid #ffa502;">
+              <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">⭐ Gold</div>
+              <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Exceptionnel</div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">≥ 80 conversations</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ============================================================
+   DASHBOARD GOLD CALLER
+   ============================================================ */
+function buildGoldDashboard() {
+  const d = MOCK.gold;
+  const total = d.callResults.reduce((s, r) => s + r.value, 0);
+  return `
+    <div class="dash-header">
+      <div class="dash-header-title">
+        <h2>⭐ Espace Agent Gold Caller</h2>
+        <p>${State.user.teamName} • Mes appels • Mes résultats • Mes rappels</p>
+      </div>
+      ${renderPeriodFilters()}
+    </div>
+
+    <div class="kpi-grid">
+      ${d.kpis.map(k => `
+        <div class="kpi-card level-${k.level}">
+          <div class="kpi-label">
+            <span>${k.label}</span>
+            <span class="kpi-level ${k.level}">${k.level === 'gold' ? '★ GOLD' : k.level.toUpperCase()}</span>
+          </div>
+          <div class="kpi-value">${k.icon} ${formatKPIValue(k)}</div>
+          <div class="kpi-target">🎯 Objectif : <b>${k.target}</b></div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="section-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <h3>📞 Résultats d'appels</h3>
+          <span class="badge">${total} appels</span>
+        </div>
+        <div class="panel-body">
+          ${d.callResults.map(r => `
+            <div style="margin-bottom:14px;">
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+                <span style="color:var(--text-secondary);">${r.label}</span>
+                <b style="color:var(--text-primary);">${r.value} (${r.pct}%)</b>
+              </div>
+              <div class="progress-bar" style="width:100%;height:8px;">
+                <div class="fill ${r.color}" style="width:${r.pct}%;"></div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3>🔁 Rappels programmés</h3>
+          <span class="badge red">${d.callbacks.filter(c => c.type === 'late').length} en retard</span>
+        </div>
+        <div class="panel-body">
+          <div class="reminder-list">
+            ${d.callbacks.map(c => `
+              <div class="reminder-item ${c.type}">
+                <div class="r-time">${c.time}</div>
+                <div class="r-info">
+                  <div class="r-name">${c.name}</div>
+                  <div class="r-desc">${c.desc}</div>
+                </div>
+                <div class="r-badge">${c.badge}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <h3>👥 Mes prospects</h3>
+          <span class="badge">${d.prospects.length}</span>
+        </div>
+        <div class="panel-body no-pad">
+          <table class="data-table">
+            <thead>
+              <tr><th>Prospect</th><th>Statut</th><th>Dernier appel</th></tr>
+            </thead>
+            <tbody>
+              ${d.prospects.map(p => `
+                <tr>
+                  <td><b>${p.name}</b></td>
+                  <td><span class="kpi-level ${p.color}">${p.status}</span></td>
+                  <td>${p.last}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3>💰 Mes ventes associées</h3>
+        </div>
+        <div class="panel-body">
+          <div class="sales-list">
+            ${d.sales.map(s => `
+              <div class="sale-item">
+                <div class="s-icon">💰</div>
+                <div class="s-info">
+                  <div class="s-name">${s.name}</div>
+                  <div class="s-desc">${s.desc}</div>
+                </div>
+                <div class="s-amount">${formatCurrency(s.amount)}</div>
+                <div class="s-status ${s.status}">${s.status === 'delivered' ? 'Livré' : 'Confirmé'}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h3>🎯 Mes objectifs (4 niveaux)</h3>
+      </div>
+      <div class="panel-body">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;">
+          <div style="padding:12px;background:rgba(255,71,87,0.1);border-radius:8px;border-left:3px solid var(--danger);">
+            <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">🔴 Rouge</div>
+            <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Non atteint</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">&lt; 30 appels</div>
+          </div>
+          <div style="padding:12px;background:rgba(0,212,170,0.1);border-radius:8px;border-left:3px solid var(--success);">
+            <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">🟢 Vert</div>
+            <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Objectif atteint</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">≥ 30 appels</div>
+          </div>
+          <div style="padding:12px;background:var(--accent-soft);border-radius:8px;border-left:3px solid var(--brand-violet-light);">
+            <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">🟣 Violet</div>
+            <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Très bon</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">≥ 50 appels</div>
+          </div>
+          <div style="padding:12px;background:linear-gradient(135deg,rgba(255,215,0,0.15),rgba(255,165,2,0.15));border-radius:8px;border-left:3px solid #ffa502;">
+            <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">⭐ Gold</div>
+            <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Exceptionnel</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">≥ 70 appels</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ============================================================
+   PLACEHOLDER POUR AUTRES VUES
+   ============================================================ */
+function renderPlaceholder(view, title) {
+  const root = document.getElementById('dashboardRoot');
+  document.getElementById('pageTitle').textContent = title;
+  document.getElementById('pageSubtitle').textContent = 'Vue en construction';
+  root.innerHTML = `
+    <div class="dash-header">
+      <div class="dash-header-title">
+        <h2>🚧 ${title}</h2>
+        <p>Cette vue sera disponible dans une prochaine version</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-body" style="text-align:center;padding:60px 20px;">
+        <div style="font-size:48px;opacity:0.4;margin-bottom:20px;">🛠️</div>
+        <h3 style="color:var(--text-primary);margin-bottom:8px;">Module en développement</h3>
+        <p style="color:var(--text-muted);font-size:13px;">Le module "${title}" sera ajouté dans une phase ultérieure conformément au cahier des charges.</p>
+      </div>
+    </div>
+  `;
+}
+
+/* ============================================================
+   LOGIN FORM
+   ============================================================ */
+function initLoginForm() {
+  const form = document.getElementById('loginForm');
+  const errorEl = document.getElementById('loginError');
+  const usernameInput = document.getElementById('loginUsername');
+  const passwordInput = document.getElementById('loginPassword');
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const username = usernameInput.value.trim();
+    const password = passwordInput.value;
+    if (Auth.login(username, password)) {
+      errorEl.classList.remove('show');
+      usernameInput.value = '';
+      passwordInput.value = '';
+    } else {
+      errorEl.classList.add('show');
+      setTimeout(() => errorEl.classList.remove('show'), 3000);
+    }
+  });
+
+  document.querySelectorAll('.demo-account').forEach(acc => {
+    acc.addEventListener('click', () => {
+      usernameInput.value = acc.dataset.user;
+      passwordInput.value = acc.dataset.pass;
+      usernameInput.focus();
+    });
+  });
+}
+
+/* ============================================================
+   BOOTSTRAP
+   ============================================================ */
+function bootstrap() {
+  const saved = localStorage.getItem(`${CONFIG.STORAGE_PREFIX}sidebar`);
+  State.sidebarCollapsed = saved === '1';
+  ThemeManager.init();
+  initLoginForm();
+  Auth.init();
+  console.info('✅ Call Center Manager v' + CONFIG.VERSION + ' initialisé');
+}
+
+document.addEventListener('DOMContentLoaded', bootstrap);
+</script>
+</body>
+</html>

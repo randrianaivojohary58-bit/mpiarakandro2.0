@@ -1,0 +1,26 @@
+.notification {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  padding: 14px var(--space-5);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  box-shadow: var(--shadow-strong);
+  transform: translateX(400px);
+  transition: transform 0.3s ease;
+  z-index: 1000;
+  max-width: 320px;
+}
+
+.notification.show { transform: translateX(0); }
+
+.notification .notif-icon { font-size: 20px; }
+
+.notification .notif-text {
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+}
