@@ -122,44 +122,7 @@ function switchToGold() {
   });
 }
 
-// ---------- 7. Initier une vente ----------
-function startSale() {
-  openModal('Initier une vente — ' + current.name, `
-    <label>Montant (Ar)<input id="saleAmount" type="number" min="0" placeholder="Ex. : 150000" required></label>
-    <label>Formule<select id="saleFormula">
-      <option>Mensuelle</option><option>Trimestrielle</option><option>Annuelle</option>
-    </select></label>
-  `, overlay => {
-    const amount = overlay.querySelector('#saleAmount').value;
-    const formula = overlay.querySelector('#saleFormula').value;
-    if (!amount || Number(amount) <= 0) { toast('Montant invalide'); return false; }
-    current.sale = { amount: Number(amount), formula, status: 'en attente' };
-    current.msgs.push(['me', `💰 Vente initiée : ${formula} — ${Number(amount).toLocaleString('fr-FR')} Ar`]);
-    renderChat();
-    toast('Vente initiée — en attente de paiement');
-  });
-}
-
-// ---------- 8. Voir le paiement ----------
-function viewPayment() {
-  const sale = current.sale;
-  if (!sale) {
-    toast('Aucune vente initiée pour ' + current.name);
-    return;
-  }
-  openModal('Paiement — ' + current.name, `
-    <p><strong>Formule :</strong> ${sale.formula}</p>
-    <p><strong>Montant :</strong> ${sale.amount.toLocaleString('fr-FR')} Ar</p>
-    <p><strong>Statut :</strong> ${sale.status}</p>
-  `, () => {
-    sale.status = 'confirmé';
-    current.msgs.push(['me', `✅ Paiement confirmé : ${sale.amount.toLocaleString('fr-FR')} Ar`]);
-    renderChat();
-    toast('Paiement confirmé');
-  });
-}
-
-// ---------- 9. Ma pause ----------
+// ---------- 7. Ma pause ----------
 let pauseStart = null;
 let pauseTimer = null;
 
@@ -185,7 +148,7 @@ function togglePause(btn) {
   }
 }
 
-// ---------- 10. Se déconnecter (avec confirmation) ----------
+// ---------- 8. Se déconnecter (avec confirmation) ----------
 $$('.logout').forEach(b => {
   b.onclick = () => {
     openModal('Se déconnecter', '<p>Voulez-vous vraiment quitter la session ?</p>', () => {
@@ -212,7 +175,5 @@ document.addEventListener('DOMContentLoaded', () => {
   bind('Nouveau prospect', newProspect);
   bind('Planifier une relance', scheduleFollowUp);
   bind('Passer au Gold Caller', switchToGold);
-  bind('Initier une vente', startSale);
-  bind('Voir le paiement', viewPayment);
   bind('Ma pause', togglePause);
 });

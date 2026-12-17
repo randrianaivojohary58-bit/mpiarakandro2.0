@@ -21,16 +21,45 @@ function currentUser() {
   try { return localStorage.getItem('user') || ''; } catch (e) { return ''; }
 }
 
+// ✅ Génère les initiales à partir du nom complet
+// Ex. : "RANDRIANAIVO Johary" → "RJ"
+function initialsOf(name) {
+  const clean = (name || '').trim();
+  if (!clean) return '?';
+  const parts = clean.split(/\s+/).filter(Boolean);
+  if (parts.length === 1) return parts[0][0].toUpperCase();
+  // 1re lettre du 1er mot + 1re lettre du dernier mot
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+// ✅ Avatar circulaire avec initiales
+function userAvatar(name) {
+  return `<span class="avatar">${initialsOf(name)}</span>`;
+}
+
+// ✅ Icône selon le rôle de la page (utilisée si pas de nom)
+function userIcon(role) {
+  const r = (role || '').toLowerCase();
+  if (r.includes('admin')) return '🛡️';
+  if (r.includes('gold'))  return '⭐';
+  if (r.includes('mailing')) return '💬';
+  return '👤';
+}
+
 // Barre latérale des indicateurs, commune aux 3 utilisateurs
 function layout(role, indicators) {
   const user = currentUser();
-  // Si un utilisateur est connecté, on affiche son nom à la place du rôle par défaut
-  const displayRole = user ? `${user} — ${role}` : role;
+
+  // Si un nom est saisi → avatar + nom + rôle
+  // Sinon → icône + rôle par défaut
+  const displayRole = user
+    ? `${userAvatar(user)} <span>${user}</span> — <span style="opacity:.85">${role}</span>`
+    : `${userIcon(role)} <span>${role}</span>`;
 
   const items = indicators.map(([cls, label, color, value, width]) =>
     `<li class="${cls}"><span>${label}<em>${color}</em></span><b>${value}</b><i style="--w:${width}"></i></li>`).join('');
   $('.view').insertAdjacentHTML('afterbegin', `<aside class="side"><img class="logo" src="img/logo.webp" alt="Logo">
-    <strong>Call Center Manager</strong><p>${displayRole}</p><h2>Indicateurs de<br>performance</h2><ul>${items}</ul></aside>`);
+    <strong>Call Center Manager</strong><p class="user-line">${displayRole}</p><h2>Indicateurs de<br>performance</h2><ul>${items}</ul></aside>`);
 }
 
 document.body.insertAdjacentHTML('beforeend', '<button id="theme" type="button"></button><p id="toast" role="status"></p>');

@@ -25,3 +25,7 @@
 .dark-mode #messages div:not(.me){background:#251d29}
 .dark-mode #prospects button.on{background:#2b1a10}
 .dark-mode .modal{background:#1e1621}
+
+/* Avatar avec initiales dans la barre latérale */
+.side .user-line{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.side .avatar{display:inline-grid;place-items:center;width:1.85rem;height:1.85rem;border-radius:50%;background:#f0b98f;color:#560260;font-weight:700;font-size:.78rem;flex-shrink:0;letter-spacing:.02em}
