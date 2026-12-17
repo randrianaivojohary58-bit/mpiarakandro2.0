@@ -1,28 +1,45 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Administrateur | Call Center Manager</title>
-<link rel="icon" href="img/logo.webp">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="css/layout.css">
-<link rel="stylesheet" href="css/admin.css">
-<script src="js/theme.js"></script>
+<title>CALL CENTER MANAGER – Administration</title>
+<script>try{var t=localStorage.getItem("ccm_theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="./css/admin.css">
+<script>
+(function(){var t;try{t=localStorage.getItem("ccm_theme")}catch(e){}
+if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t})();
+function logoFail(i){var s=document.createElement("span");s.className=i.className+" logo-fallback";s.textContent="CC";i.replaceWith(s)}
+</script>
 </head>
 <body>
-<main id="admin" class="view"><div class="center"><h1>Vue d’ensemble</h1><p>5 équipes, 15 agents</p>
-<ul class="totals"><li>Conversations<b>280</b></li><li>Appels<b>79</b></li><li>Ventes<b>35</b></li></ul>
-<div class="card scroll"><table><thead><tr><th>Équipe</th><th>Conversations</th><th>Appels</th><th>Ventes</th><th>Niveau</th></tr></thead><tbody id="teams"></tbody></table></div></div>
-<aside class="actions"><h3>Gérer</h3><button class="dark">Ajouter un agent</button>
-<button>Équipes</button>
-<button>Prospects</button>
-<button>Indicateurs et seuils</button>
-<h3>Ventes</h3><button class="accent">Confirmer un paiement</button>
-<button id="export">Exporter le rapport</button>
-<button class="danger logout">Se déconnecter</button>
-</aside></main>
-<script src="js/layout.js"></script>
-<script src="js/admin.js"></script>
+<main class="admin-layout" id="layout">
+  <button class="admin-mobile-overlay" id="overlay" aria-label="Fermer le menu"></button>
+  <aside class="admin-sidebar">
+    <div class="admin-brand">
+      <img src="images/logo.webp" alt="Logo CALL CENTER MANAGER" class="admin-brand-logo" onerror="this.style.display='none'">
+      <img src="images/logo.webp" alt="Logo CALL CENTER MANAGER" class="admin-brand-logo" onerror="logoFail(this)">
+      <div class="admin-brand-text"><strong>CALL CENTER</strong><small>MANAGER</small></div>
+      <button class="admin-collapse-button" id="collapse" aria-label="Replier le menu">«</button>
+    </div>
+    <div class="admin-user">
+      <div class="admin-avatar">A</div>
+      <div class="admin-user-text"><strong>Administrateur</strong><span>Administrateur</span></div>
+    </div>
+    <div class="admin-nav-label">ESPACE ADMINISTRATION</div>
+    <nav class="admin-nav" id="nav"></nav>
+    <div class="admin-sidebar-bottom">
+      <button type="button" class="theme-switch" id="theme" title="Changer de thème"><span id="theme-icon">☾</span><span class="admin-nav-text" id="theme-label">Mode sombre</span></button>
+      <!-- <button type="button" id="theme" title="Changer de thème"><span>☾</span><span class="admin-nav-text">Mode sombre</span></button> -->
+      <button type="button" id="reset" title="Réinitialiser les données de démonstration"><span>↺</span><span class="admin-nav-text">Réinitialiser la démo</span></button>
+      <button type="button" id="logout" title="Se déconnecter"><span>↪</span><span class="admin-nav-text">Se déconnecter</span></button>
+    </div>
+  </aside>
+  <section class="admin-content">
+    <button class="admin-mobile-toggle" id="burger" aria-label="Ouvrir le menu">☰</button>
+    <div id="view"></div>
+  </section>
+</main>
+<script src="./js/admin.js"></script>
 </body>
 </html>
