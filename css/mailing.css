@@ -1,31 +1,350 @@
-/* messagerie */
-.inbox{flex:1;display:grid;grid-template-columns:18.75rem minmax(0,1fr);gap:1rem}
-#prospects{margin-top:.5rem;display:grid;gap:.5rem}
-#prospects button{width:100%;display:grid;grid-template-columns:1fr auto;text-align:left;padding:.7rem .85rem;font-weight:400}
-#prospects button.on{background:#fbf1ea;border-color:var(--a)}
-.chat{display:flex;flex-direction:column;gap:.9rem}
-#messages{flex:1 1 0;min-height:14rem;overflow-y:auto;display:flex;flex-direction:column;gap:.7rem}
-#messages div{align-self:flex-start;max-width:80%;padding:.7rem .9rem;border-radius:1rem;background:var(--soft)}
-#messages div.me{align-self:flex-end;background:var(--p);color:#fff}
-#msgForm{display:flex;gap:.6rem}
+/* ============================================================
+   Page Mailing — messagerie, prospects, chat, modales, relances
+   ============================================================ */
 
-/* Modale d'action */
-#modalOverlay{position:fixed;inset:0;background:#0008;display:grid;place-items:center;z-index:10;padding:1rem}
-.modal{background:var(--bg);border:1px solid var(--line);border-radius:1rem;padding:1.25rem;width:min(26rem,100%);display:flex;flex-direction:column;gap:.8rem;box-shadow:0 10px 40px #0004}
+/* ---------- Layout principal ---------- */
+.inbox{
+  flex:1;
+  display:grid;
+  grid-template-columns:18.75rem minmax(0,1fr);
+  gap:1rem;
+}
+
+/* ---------- Liste des prospects ---------- */
+#prospects{
+  margin-top:.5rem;
+  display:grid;
+  gap:.5rem;
+}
+#prospects li{list-style:none}
+#prospects button{
+  width:100%;
+  display:grid;
+  grid-template-columns:1fr auto;
+  text-align:left;
+  padding:.7rem .85rem;
+  font-weight:400;
+  position:relative;
+}
+#prospects button.on{
+  background:#fbf1ea;
+  border-color:var(--a);
+}
+#prospects strong{
+  display:flex;
+  align-items:center;
+  gap:.4rem;
+}
+
+/* Badge de notification */
+.badge{
+  display:inline-grid;
+  place-items:center;
+  min-width:1.15rem;
+  height:1.15rem;
+  padding:0 .3rem;
+  border-radius:1rem;
+  background:#b0202c;
+  color:#fff;
+  font-size:.7rem;
+  font-weight:700;
+  line-height:1;
+  flex-shrink:0;
+}
+
+/* ---------- Chat ---------- */
+.chat{
+  display:flex;
+  flex-direction:column;
+  gap:.9rem;
+}
+#messages{
+  flex:1 1 0;
+  min-height:14rem;
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+  gap:.7rem;
+}
+
+/* Ligne de message */
+.msg{
+  display:flex;
+  align-items:flex-end;
+  gap:.5rem;
+  max-width:85%;
+}
+.msg.me{
+  align-self:flex-end;
+  flex-direction:row-reverse;
+}
+.msg.them{
+  align-self:flex-start;
+}
+
+/* Avatar (initiales) */
+.msg-avatar{
+  width:2rem;
+  height:2rem;
+  border-radius:50%;
+  display:inline-grid;
+  place-items:center;
+  font-size:.75rem;
+  font-weight:700;
+  flex-shrink:0;
+}
+.msg-avatar.them{
+  background:var(--p);
+  color:#fff;
+}
+.msg-avatar.me{
+  background:#f0b98f;
+  color:#560260;
+}
+
+/* Bulle */
+.bubble{
+  display:flex;
+  flex-direction:column;
+  gap:.15rem;
+  padding:.6rem .85rem;
+  border-radius:1rem;
+  font-size:.85rem;
+  max-width:100%;
+}
+.bubble small{
+  font-size:.65rem;
+  opacity:.65;
+  align-self:flex-end;
+}
+.bubble.them{
+  background:var(--soft);
+  color:var(--s);
+}
+.bubble.me{
+  background:var(--p);
+  color:#fff;
+}
+.bubble.me small{
+  color:#fff;
+}
+
+/* Typing indicator dans le chat */
+.bubble.typing{
+  flex-direction:row;
+  align-items:center;
+  gap:.25rem;
+  padding:.7rem .9rem;
+}
+.bubble.typing span{
+  display:inline-block;
+  width:.45rem;
+  height:.45rem;
+  border-radius:50%;
+  background:currentColor;
+  opacity:.35;
+  animation:typing 1.2s infinite;
+}
+.bubble.typing span:nth-child(2){animation-delay:.2s}
+.bubble.typing span:nth-child(3){animation-delay:.4s}
+@keyframes typing{
+  0%,60%,100%{opacity:.35;transform:translateY(0)}
+  30%{opacity:1;transform:translateY(-.2rem)}
+}
+
+/* Formulaire d'envoi */
+#msgForm{
+  display:flex;
+  gap:.6rem;
+}
+
+/* ---------- Modale ---------- */
+#modalOverlay{
+  position:fixed;
+  inset:0;
+  background:#0008;
+  display:grid;
+  place-items:center;
+  z-index:10;
+  padding:1rem;
+}
+.modal{
+  background:var(--bg);
+  border:1px solid var(--line);
+  border-radius:1rem;
+  padding:1.25rem;
+  width:min(28rem,100%);
+  max-height:90vh;
+  display:flex;
+  flex-direction:column;
+  gap:.8rem;
+  box-shadow:0 10px 40px #0004;
+  overflow:hidden;
+}
 .modal h2{font-size:1.1rem}
-.modal-body{display:flex;flex-direction:column;gap:.6rem}
-.modal-body label{display:flex;flex-direction:column;gap:.35rem;font-size:.85rem}
+.modal-body{
+  display:flex;
+  flex-direction:column;
+  gap:.6rem;
+  overflow-y:auto;
+}
+.modal-body label{
+  display:flex;
+  flex-direction:column;
+  gap:.35rem;
+  font-size:.85rem;
+}
 .modal-body p{margin:0}
-.modal-actions{display:flex;justify-content:flex-end;gap:.5rem;margin-top:.4rem}
+.modal-actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:.5rem;
+  margin-top:.4rem;
+}
 .modal-actions button{min-height:2.5rem}
 
-@media(max-width:850px){.inbox{grid-template-columns:1fr}}
+/* ---------- Responsive ---------- */
+@media(max-width:850px){
+  .inbox{grid-template-columns:1fr}
+}
 
-/* mode sombre */
-.dark-mode #messages div:not(.me){background:#251d29}
+/* ============================================================
+   Mode sombre
+   ============================================================ */
+.dark-mode .bubble.them{background:#251d29}
 .dark-mode #prospects button.on{background:#2b1a10}
 .dark-mode .modal{background:#1e1621}
+.dark-mode .msg-avatar.me{background:#f0b98f;color:#560260}
+.dark-mode .badge{background:#ff8b91;color:#1a0a0d}
 
-/* Avatar avec initiales dans la barre latérale */
-.side .user-line{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
-.side .avatar{display:inline-grid;place-items:center;width:1.85rem;height:1.85rem;border-radius:50%;background:#f0b98f;color:#560260;font-weight:700;font-size:.78rem;flex-shrink:0;letter-spacing:.02em}
+/* ============================================================
+   Signe "en train d'écrire…" dans la liste des prospects
+   ============================================================ */
+.typing-preview{
+  display:inline-flex;
+  align-items:center;
+  gap:.25rem;
+  color:var(--a);
+  font-style:italic;
+  font-size:.78rem;
+  white-space:nowrap;
+  grid-column:1 / -1;
+}
+.typing-preview .dot{
+  display:inline-block;
+  width:.35rem;
+  height:.35rem;
+  border-radius:50%;
+  background:currentColor;
+  opacity:.4;
+  animation:typingList 1s infinite;
+  flex-shrink:0;
+}
+.typing-preview .dot:nth-child(2){animation-delay:.15s}
+.typing-preview .dot:nth-child(3){animation-delay:.3s}
+@keyframes typingList{
+  0%,60%,100%{opacity:.4;transform:translateY(0)}
+  30%{opacity:1;transform:translateY(-.15rem)}
+}
+.dark-mode .typing-preview{color:#e8bd62}
+
+/* ============================================================
+   Bannière de notification interne (relance client)
+   ============================================================ */
+.followup-banner{
+  position:fixed;
+  top:1rem;
+  left:50%;
+  transform:translateX(-50%);
+  display:flex;
+  align-items:center;
+  gap:.8rem;
+  background:#fff7e6;
+  border:1px solid #e8bd62;
+  color:#6e4a00;
+  border-radius:1rem;
+  padding:.8rem 1rem;
+  box-shadow:0 8px 30px #0003;
+  z-index:30;
+  max-width:min(38rem,90vw);
+  animation:slideIn .3s ease-out;
+}
+@keyframes slideIn{
+  from{opacity:0;transform:translateX(-50%) translateY(-1rem)}
+  to{opacity:1;transform:translateX(-50%) translateY(0)}
+}
+.followup-icon{font-size:1.4rem;flex-shrink:0}
+.followup-text{flex:1;font-size:.85rem;line-height:1.35}
+.followup-text strong{font-weight:700}
+.followup-go{
+  background:var(--a);
+  color:#fff;
+  border:none;
+  border-radius:.6rem;
+  padding:.5rem .9rem;
+  font-weight:600;
+  font-size:.8rem;
+  min-height:auto;
+  cursor:pointer;
+  flex-shrink:0;
+}
+.followup-go:hover{filter:brightness(.93)}
+.followup-close{
+  background:transparent;
+  border:none;
+  color:#6e4a00;
+  font-size:1rem;
+  cursor:pointer;
+  padding:.3rem;
+  min-height:auto;
+  flex-shrink:0;
+}
+.dark-mode .followup-banner{background:#2b1a10;border-color:#e8bd62;color:#f0d99a}
+.dark-mode .followup-close{color:#f0d99a}
+
+/* ============================================================
+   Liste des prospects inactifs dans la modale « Relance »
+   ============================================================ */
+.inactive-list{
+  display:flex;
+  flex-direction:column;
+  gap:.5rem;
+  margin-top:.4rem;
+  max-height:22rem;
+  overflow-y:auto;
+}
+.inactive-list li{
+  display:flex;
+  align-items:center;
+  gap:.6rem;
+  padding:.6rem .7rem;
+  border:1px solid var(--line);
+  border-radius:.75rem;
+  background:var(--bg);
+}
+.inactive-info{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  gap:.15rem;
+  min-width:0;
+}
+.inactive-info strong{font-size:.9rem}
+.inactive-info small{
+  font-size:.72rem;
+  opacity:.7;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.inactive-relaunch{
+  padding:.4rem .8rem;
+  font-size:.78rem;
+  min-height:auto;
+  flex-shrink:0;
+  white-space:nowrap;
+}
+.dark-mode .inactive-list li{
+  background:#1e1621;
+  border-color:#352a39;
+}

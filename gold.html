@@ -11,24 +11,49 @@
 <script src="js/theme.js"></script>
 </head>
 <body>
-<main id="gold" class="view"><div class="center"><h1>Mon live</h1><p>Rejoindre automatiquement quand je suis libre : <span class="autoState">activé</span></p>
-<div class="banner"><span class="phone">&#9990;</span><div><strong id="callTitle">Appel en cours avec Miora Rakoto</strong><small>Rejoint automatiquement, vous étiez disponible</small></div><time id="timer">04:12</time></div>
-<div class="tiles"><div><i>Moi</i><b>Mon live</b></div><div><i>MR</i><b>Miora Rakoto</b></div></div>
-<section class="card"><h2>Commentaires</h2><ul id="comments"><li><b>Mailing, Aina</b>Intéressée par la formule mensuelle.</li><li class="me"><b>Moi</b>Demande les moyens de paiement.</li><li><b>Admin</b>Confirmer le paiement avant toute livraison.</li></ul>
-<form id="comForm"><input placeholder="Ajouter un commentaire" aria-label="Commentaire"><button class="accent">Publier</button>
-</form></section></div>
-<aside class="actions"><h3>Envoyer au prospect</h3><button class="accent">Envoyer un lien bancaire</button>
-<button class="accent">Envoyer des photos</button>
-<button class="accent">Envoyer des vidéos</button>
-<h3>Appel</h3><button data-toggle="Réactiver le micro">Couper le micro</button>
-<button data-toggle="Réactiver la caméra">Couper la caméra</button>
-<button class="danger" id="hangup">Raccrocher</button>
-<h3>Résultat de l’appel</h3><button class="result on">Intéressé</button>
-<button class="result">Rappel demandé</button>
-<button class="result">Sans réponse</button>
-<button class="result">Non intéressé</button>
-<h3>Disponibilité</h3><button class="dark" id="auto" aria-pressed="true">Rejoindre auto : activé</button>
-</aside></main>
+<main id="gold" class="view">
+  <div class="center">
+    <h1>Mon live</h1>
+    <p>Rejoindre automatiquement quand je suis libre : <span class="autoState">activé</span></p>
+    <div class="banner">
+      <span class="phone">&#9990;</span>
+      <div>
+        <strong id="callTitle">Appel en cours avec Miora Rakoto</strong>
+        <small>Rejoint automatiquement, vous étiez disponible</small>
+      </div>
+      <time id="timer">04:12</time>
+    </div>
+    <div class="tiles">
+      <div><i>Moi</i><b>Mon live</b></div>
+      <div><i>MR</i><b>Miora Rakoto</b></div>
+    </div>
+    <section class="card">
+      <h2>Commentaires</h2>
+      <ul id="comments">
+        <li><b>Mailing, Aina</b>Intéressée par la formule mensuelle.</li>
+        <li class="me"><b>Moi</b>Demande les moyens de paiement.</li>
+        <li><b>Admin</b>Confirmer le paiement avant toute livraison.</li>
+      </ul>
+      <form id="comForm">
+        <input placeholder="Ajouter un commentaire" aria-label="Commentaire">
+        <button class="accent">Publier</button>
+      </form>
+    </section>
+  </div>
+  <aside class="actions">
+    <h3>Live</h3>
+    <button class="accent" id="liveBtn">Démarrer le live</button>
+    <h3>Envoyer au prospect</h3>
+    <button class="accent">Envoyer un lien bancaire</button>
+    <button class="accent">Envoyer des photos</button>
+    <button class="accent">Envoyer des vidéos</button>
+    <h3>Appel</h3>
+    <button data-toggle="Réactiver le micro">Couper le micro</button>
+    <button data-toggle="Réactiver la caméra">Couper la caméra</button>
+    <h3>Session</h3>
+    <button class="danger logout">Se déconnecter</button>
+  </aside>
+</main>
 <script src="js/layout.js"></script>
 <script src="js/gold.js"></script>
 </body>
