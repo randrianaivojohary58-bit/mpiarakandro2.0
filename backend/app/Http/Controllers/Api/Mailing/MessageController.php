@@ -59,10 +59,11 @@ class MessageController extends Controller
             }
 
             $message = $conversation->messages()->create([
-                'user_id' => $user->id,
-                'content' => $validated['content'],
-                'type' => 'TEXT',
-                'sent_at' => now(),
+                'user_id'     => $user->id,
+                'content'     => $validated['content'],
+                'type'        => 'TEXT',
+                'sender_type' => 'AGENT',
+                'sent_at'     => now(),
             ]);
 
             $conversation->update([
@@ -86,50 +87,113 @@ class MessageController extends Controller
     }
 
     /**
- * Consulter l'historique des messages d'un prospect.
- */
-public function index(Request $request, int $prospectId)
-{
-    $user = $request->user();
+     * Consulter l'historique des messages d'un prospect.
+     */
+    public function index(Request $request, int $prospectId)
+    {
+        $user = $request->user();
 
-    $teams = $user->teams()
-        ->where('is_active', true)
-        ->get();
+        $teams = $user->teams()
+            ->where('is_active', true)
+            ->get();
 
-    if ($teams->count() !== 1) {
+        if ($teams->count() !== 1) {
+            return response()->json([
+                'message' => 'Votre compte doit être rattaché à une seule équipe active.',
+            ], 403);
+        }
+
+        $team = $teams->first();
+
+        $prospect = Prospect::where('id', $prospectId)
+            ->whereHas('live', function ($query) use ($team) {
+                $query->where('team_id', $team->id);
+            })
+            ->firstOrFail();
+
+        $conversation = $prospect->conversation()
+            ->with([
+                'messages.author:id,name',
+            ])
+            ->first();
+
+        if (!$conversation) {
+            return response()->json([
+                'conversation' => null,
+                'messages' => [],
+                'message' => 'Aucune conversation pour ce prospect.',
+            ]);
+        }
+
         return response()->json([
-            'message' => 'Votre compte doit être rattaché à une seule équipe active.',
-        ], 403);
-    }
-
-    $team = $teams->first();
-
-    $prospect = Prospect::where('id', $prospectId)
-        ->whereHas('live', function ($query) use ($team) {
-            $query->where('team_id', $team->id);
-        })
-        ->firstOrFail();
-
-    $conversation = $prospect->conversation()
-        ->with([
-            'messages.author:id,name',
-        ])
-        ->first();
-
-    if (!$conversation) {
-        return response()->json([
-            'conversation' => null,
-            'messages' => [],
-            'message' => 'Aucune conversation pour ce prospect.',
+            'conversation' => $conversation,
+            'messages' => $conversation->messages()
+                ->with('author:id,name')
+                ->orderBy('sent_at')
+                ->get(),
         ]);
     }
 
-    return response()->json([
-        'conversation' => $conversation,
-        'messages' => $conversation->messages()
-            ->with('author:id,name')
-            ->orderBy('sent_at')
-            ->get(),
-    ]);
-}
+    /**
+     * Enregistre un message simulé du prospect (bot de test).
+     */
+    public function storeBot(Request $request, int $prospectId)
+    {
+        $validated = $request->validate([
+            'content' => ['required', 'string', 'max:10000'],
+        ]);
+
+        $user = $request->user();
+
+        $teams = $user->teams()->where('is_active', true)->get();
+        if ($teams->count() !== 1) {
+            return response()->json([
+                'message' => 'Votre compte doit être rattaché à une seule équipe active.',
+            ], 403);
+        }
+        $team = $teams->first();
+
+        $result = DB::transaction(function () use ($prospectId, $team, $validated) {
+            $prospect = Prospect::with('live')
+                ->where('id', $prospectId)
+                ->whereHas('live', fn($q) => $q->where('team_id', $team->id))
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $conversation = $prospect->conversation()->first();
+
+            if (!$conversation) {
+                $conversation = Conversation::create([
+                    'prospect_id' => $prospect->id,
+                    'status'      => 'OPEN',
+                ]);
+            }
+
+            $authorId = $prospect->live->gold_caller_id;
+
+            $message = $conversation->messages()->create([
+                'user_id'     => $authorId,
+                'content'     => $validated['content'],
+                'type'        => 'TEXT',
+                'sender_type' => 'PROSPECT',
+                'sent_at'     => now(),
+            ]);
+
+            $conversation->update([
+                'last_message_at' => $message->sent_at,
+                'status'          => 'OPEN',
+            ]);
+
+            return [
+                'conversation' => $conversation->fresh(),
+                'message'      => $message->load('author:id,name'),
+            ];
+        });
+
+        return response()->json([
+            'message'      => 'Réponse bot enregistrée.',
+            'conversation' => $result['conversation'],
+            'sent_message' => $result['message'],
+        ], 201);
+    }
 }

@@ -15,46 +15,62 @@
   <div class="center">
     <h1>Mon live</h1>
     <p>Rejoindre automatiquement quand je suis libre : <span class="autoState">activé</span></p>
-    <div class="banner">
+
+    <div class="banner idle" id="callBanner">
       <span class="phone">&#9990;</span>
       <div>
-        <strong id="callTitle">Appel en cours avec Miora Rakoto</strong>
-        <small>Rejoint automatiquement, vous étiez disponible</small>
+        <strong id="callTitle">Aucun appel en cours</strong>
+        <small id="callSub">En attente d’un prospect…</small>
       </div>
-      <time id="timer">04:12</time>
+      <time id="timer"></time>
     </div>
+
     <div class="tiles">
-      <div><i>Moi</i><b>Mon live</b></div>
-      <div><i>MR</i><b>Miora Rakoto</b></div>
+      <div>
+        <video id="localVideo" autoplay muted playsinline></video>
+        <i>Moi</i>
+        <b id="liveTitle">Aucun live</b>
+      </div>
+      <div>
+        <video id="remoteVideo" autoplay playsinline></video>
+        <i>PR</i>
+        <b id="prospectName">Aucun prospect</b>
+      </div>
     </div>
+
     <section class="card">
       <h2>Commentaires</h2>
-      <ul id="comments">
-        <li><b>Mailing, Aina</b>Intéressée par la formule mensuelle.</li>
-        <li class="me"><b>Moi</b>Demande les moyens de paiement.</li>
-        <li><b>Admin</b>Confirmer le paiement avant toute livraison.</li>
-      </ul>
+      <ul id="comments"></ul>
       <form id="comForm">
         <input placeholder="Ajouter un commentaire" aria-label="Commentaire">
         <button class="accent">Publier</button>
       </form>
     </section>
   </div>
+
   <aside class="actions">
     <h3>Live</h3>
     <button class="accent" id="liveBtn">Démarrer le live</button>
+
     <h3>Envoyer au prospect</h3>
     <button class="accent">Envoyer un lien bancaire</button>
     <button class="accent">Envoyer des photos</button>
     <button class="accent">Envoyer des vidéos</button>
+
     <h3>Appel</h3>
-    <button data-toggle="Réactiver le micro">Couper le micro</button>
-    <button data-toggle="Réactiver la caméra">Couper la caméra</button>
+    <button class="accent" id="startCallBtn">✆ Appeler le prospect</button>
+    <button data-call-field="mic_on">Couper le micro</button>
+    <button data-call-field="camera_on">Couper la caméra</button>
+
     <h3>Session</h3>
     <button class="danger logout">Se déconnecter</button>
   </aside>
 </main>
-<script src="js/layout.js"></script>
-<script src="js/gold.js"></script>
+
+<script src="js/layout.js?v=3"></script>
+<script src="js/gold-api.js?v=3"></script>
+<script src="js/media.js?v=3"></script>
+<script src="js/gold-simulation.js?v=3"></script>
+<script src="js/gold.js?v=3"></script>
 </body>
 </html>

@@ -6,9 +6,14 @@ use App\Http\Controllers\Api\Admin\TeamController;
 use App\Http\Controllers\Api\Admin\AgentController;
 use App\Http\Controllers\Api\Gold\LiveController;
 use App\Http\Controllers\Api\Gold\ProspectController;
+use App\Http\Controllers\Api\Gold\StatsController;
+use App\Http\Controllers\Api\Gold\CallController;
+use App\Http\Controllers\Api\Gold\CommentController;
+use App\Http\Controllers\Api\Gold\ConversionController;
 use App\Http\Controllers\Api\Mailing\ProspectController as MailingProspectController;
 use App\Http\Controllers\Api\Mailing\MessageController;
 use App\Http\Controllers\Api\Mailing\InboxController;
+use App\Http\Controllers\Api\Mailing\MessageController as MailingMessageController;
 
 Route::post('/login', [AuthController::class, 'login']);
 
@@ -26,39 +31,65 @@ Route::middleware('auth:sanctum')->group(function () {
 
     });
 
-Route::middleware('role:GOLD_CALLER')
-    ->prefix('gold')
-    ->group(function () {
+    Route::middleware('role:GOLD_CALLER')
+        ->prefix('gold')
+        ->group(function () {
 
-        Route::get('/lives', [LiveController::class, 'index']);
-        Route::post('/lives', [LiveController::class, 'store']);
-        Route::get('/lives/{id}', [LiveController::class, 'show']);
+            // ---- Lives ----
+            Route::get('/lives', [LiveController::class, 'index']);
+            Route::post('/lives', [LiveController::class, 'store']);
+            Route::get('/lives/{id}', [LiveController::class, 'show']);
+            Route::post('/lives/{id}/start', [LiveController::class, 'start']);
+            Route::post('/lives/{id}/finish', [LiveController::class, 'finish']);
 
-        Route::post('/lives/{id}/start', [LiveController::class, 'start']);
-        Route::post('/lives/{id}/finish', [LiveController::class, 'finish']);
-	Route::get('/prospects', [ProspectController::class, 'index']);
+            // ---- Prospects ----
+            Route::get('/prospects', [ProspectController::class, 'index']);
+            Route::post('/lives/{liveId}/prospects', [ProspectController::class, 'store']);
 
-	Route::post('/lives/{liveId}/prospects', [ProspectController::class, 'store']);
-    });
+            // ---- Stats ----
+            Route::get('/stats', [StatsController::class, 'index']);
 
-Route::middleware('role:MAILING_AGENT')
-    ->prefix('mailing')
-    ->group(function () {
-        Route::get('/inbox', [InboxController::class, 'index']);
+            // ---- Appels ----
+            Route::get('/calls/current', [CallController::class, 'current']);
+            Route::post('/calls/finish', [CallController::class, 'finish']);
+            Route::post('/calls/toggle', [CallController::class, 'toggle']);
+            Route::post('/prospects/{prospectId}/call/start', [CallController::class, 'start']);
 
-        Route::get('/prospects', [MailingProspectController::class, 'index']);
-        Route::get('/prospects/{id}', [MailingProspectController::class, 'show']);
+            // ---- Commentaires ----
+            Route::get('/prospects/{prospectId}/comments', [CommentController::class, 'index']);
+            Route::post('/prospects/{prospectId}/comments', [CommentController::class, 'store']);
 
-        Route::get(
-            '/prospects/{prospectId}/messages',
-            [MessageController::class, 'index']
-        );
+            // ---- Conversion ----
+            Route::post('/prospects/{prospectId}/convert', [ConversionController::class, 'convert']);
 
-        Route::post(
-            '/prospects/{prospectId}/messages',
-            [MessageController::class, 'store']
-        );
-    });
+            // ---- Messages ----
+            Route::get('/prospects/{prospectId}/messages', [MailingMessageController::class, 'index']);
+            Route::post('/prospects/{prospectId}/messages', [MailingMessageController::class, 'store']);
+        });
+
+    Route::middleware('role:MAILING_AGENT')
+        ->prefix('mailing')
+        ->group(function () {
+            Route::get('/inbox', [InboxController::class, 'index']);
+            Route::get('/stats', [InboxController::class, 'stats']);
+
+            Route::get('/prospects', [MailingProspectController::class, 'index']);
+            Route::get('/prospects/{id}', [MailingProspectController::class, 'show']);
+
+            Route::get(
+                '/prospects/{prospectId}/messages',
+                [MessageController::class, 'index']
+            );
+
+            Route::post(
+                '/prospects/{prospectId}/messages',
+                [MessageController::class, 'store']
+            );
+
+            Route::post(
+                '/prospects/{prospectId}/messages/bot',
+                [MessageController::class, 'storeBot']
+            );
+        });
 
 });
-

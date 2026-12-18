@@ -17,12 +17,10 @@ function toast(text) {
   toast.id = setTimeout(() => t.classList.remove('show'), 2200);
 }
 
-// Récupère le nom d'utilisateur mémorisé à la connexion
 function currentUser() {
   try { return localStorage.getItem('user') || ''; } catch (e) { return ''; }
 }
 
-// Génère les initiales : "RANDRIANAIVO Johary" → "RJ"
 function initialsOf(name) {
   const clean = (name || '').trim();
   if (!clean) return '?';
@@ -31,9 +29,7 @@ function initialsOf(name) {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
-function userAvatar(name) {
-  return `<span class="avatar">${initialsOf(name)}</span>`;
-}
+function userAvatar(name) { return `<span class="avatar">${initialsOf(name)}</span>`; }
 
 function userIcon(role) {
   const r = (role || '').toLowerCase();
@@ -43,22 +39,98 @@ function userIcon(role) {
   return '👤';
 }
 
-function layout(role, indicators) {
+// ---------- Construction du header ----------
+function buildAsideHTML(role, indicators) {
   const user = currentUser();
   const displayRole = user
     ? `${userAvatar(user)} <span>${user}</span> — <span style="opacity:.85">${role}</span>`
     : `${userIcon(role)} <span>${role}</span>`;
 
   const items = indicators.map(([cls, label, color, value, width]) =>
-    `<li class="${cls}"><span>${label}<em>${color}</em></span><b>${value}</b><i style="--w:${width}"></i></li>`).join('');
-  $('.view').insertAdjacentHTML('afterbegin', `<aside class="side">
+    `<li class="${cls}" data-kpi="${label}">
+       <span>${label}<em>${color}</em></span>
+       <b>${value}</b>
+       <i style="--w:${width}"></i>
+     </li>`).join('');
+
+  return `<aside class="side" data-role="${role}">
     <img class="logo" src="img/logo.webp" alt="Logo">
     <strong>Call Center Manager</strong>
     <p class="user-line">${displayRole}</p>
     <h2>Indicateurs de<br>performance</h2>
     <ul>${items}</ul>
-  </aside>`);
+  </aside>`;
 }
+
+// ---------- layout() : crée ou remplace (pas de doublon) ----------
+function layout(role, indicators) {
+  const existing = $('.side');
+  const html = buildAsideHTML(role, indicators);
+  if (existing) existing.outerHTML = html;
+  else {
+    const view = $('.view');
+    if (view) view.insertAdjacentHTML('afterbegin', html);
+  }
+}
+
+// ---------- updateStats() robuste ----------
+window.updateStats = function (stats, teamName) {
+  const s = stats || {};
+  const side = $('.side');
+  if (!side) { console.warn('[layout] updateStats: .side introuvable'); return; }
+
+  const keyMap = {
+    'Relances faites':   'relances_faites',
+    'Conversations':     'conversations',
+    'Ventes':            'ventes',
+    'Prospects traités': 'prospects_traites',
+  };
+
+  let updated = 0;
+
+  // Stratégie 1 : par data-kpi
+  side.querySelectorAll('li').forEach(li => {
+    const kpi = li.dataset.kpi || li.querySelector('span')?.textContent?.trim();
+    if (!kpi) return;
+    // Normalise le libellé (retire la partie "Rouge/Vert/...")
+    const cleanLabel = Object.keys(keyMap).find(k => kpi.startsWith(k));
+    if (!cleanLabel) return;
+
+    const key = keyMap[cleanLabel];
+    const stat = s[key];
+    if (!stat) return;
+
+    const raw    = stat.raw ?? 0;
+    const points = stat.points ?? stat.value ?? 0;
+    const color  = stat.color || 'rouge';
+
+    const b = li.querySelector('b');
+    if (b) {
+      const pts = (Math.round(points * 100) / 100).toString();
+      b.textContent = raw > 0 ? `${pts} pts (${raw})` : `${pts} pts`;
+    }
+
+    li.classList.remove('rouge', 'vert', 'violet', 'gold');
+    li.classList.add(color);
+
+    const em = li.querySelector('em');
+    if (em) em.textContent = color.charAt(0).toUpperCase() + color.slice(1);
+
+    updated++;
+  });
+
+  console.log(`[layout] updateStats: ${updated} KPI mis à jour`);
+};
+
+window.renderStats = function (stats, teamName) {
+  layout(`Agent Mailing${teamName ? ', ' + teamName : ''}`, [
+    ['rouge',  'Relances faites',   'Rouge',  '0 pts', '0%'],
+    ['vert',   'Conversations',     'Vert',   '0 pts', '0%'],
+    ['violet', 'Ventes',            'Violet', '0 pts', '0%'],
+    ['gold',   'Prospects traités', 'Gold',   '0 pts', '0%'],
+  ]);
+  window.updateStats(stats, teamName);
+};
 
 document.body.insertAdjacentHTML('beforeend',
   '<button id="theme" type="button"></button><p id="toast" role="status"></p>');
@@ -85,17 +157,13 @@ syncTheme();
 const user = currentUser();
 if (user) document.title = user + ' | ' + document.title;
 
-/* ============================================================
-   ✅ Modale de déconnexion avec logo — DÉDIÉE (ne dépend pas de openModal)
-   ============================================================ */
-
+/* Modale déconnexion */
 function logoutLogo() {
   return `<img src="images/logo.webp" alt="Logo" class="logout-logo"
     onerror="this.onerror=null;this.src='img/logo.webp';this.onerror=function(){this.replaceWith(Object.assign(document.createElement('span'),{className:'logout-logo logo-fallback',textContent:'CC'}))}">`;
 }
 
 function openLogoutModal() {
-  // Supprime une éventuelle modale déjà ouverte
   const old = document.querySelector('#logoutOverlay');
   if (old) old.remove();
 
@@ -117,37 +185,24 @@ function openLogoutModal() {
   document.body.append(overlay);
 
   const close = () => overlay.remove();
-
   overlay.querySelector('.logout-cancel').onclick = close;
   overlay.onclick = e => { if (e.target === overlay) close(); };
   overlay.querySelector('.logout-confirm').onclick = () => {
-    try {
-      sessionStorage.clear();
-      localStorage.removeItem("user");
-    } catch (e) {}
+    try { sessionStorage.clear(); localStorage.removeItem("user"); } catch (e) {}
     location.href = "index.html";
   };
 
-  // Focus sur le bouton "Se déconnecter"
   const confirmBtn = overlay.querySelector('.logout-confirm');
   if (confirmBtn) confirmBtn.focus();
 
-  // Échap pour fermer
   const onEsc = e => {
-    if (e.key === 'Escape') {
-      close();
-      document.removeEventListener('keydown', onEsc);
-    }
+    if (e.key === 'Escape') { close(); document.removeEventListener('keydown', onEsc); }
   };
   document.addEventListener('keydown', onEsc);
 }
 
-// ✅ Bind UNIQUE sur tous les boutons .logout (après chargement complet)
 document.addEventListener('DOMContentLoaded', () => {
   $$('.logout').forEach(b => {
-    b.onclick = (e) => {
-      e.preventDefault();
-      openLogoutModal();
-    };
+    b.onclick = (e) => { e.preventDefault(); openLogoutModal(); };
   });
 });

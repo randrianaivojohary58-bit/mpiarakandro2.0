@@ -28,6 +28,13 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'livecreator' => [
+    'base_url' => env('LIVECREATOR_BASE_URL', 'https://api.livecreator.example.com/v1'),
+    'api_key'  => env('LIVECREATOR_API_KEY'),
+    'timeout'  => env('LIVECREATOR_TIMEOUT', 15),
+],
+
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
