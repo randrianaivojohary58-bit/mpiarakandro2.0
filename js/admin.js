@@ -74,18 +74,60 @@ const esc = s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":
 const av=(a,c="avatar")=>a.photo?`<img class="${c}" src="${a.photo}" alt="">`:`<div class="${c}">${esc((a.firstName||"?")[0]).toUpperCase()}</div>`;
 const pct = n=>Math.round(n)+" %";
 
-/* ============ Stockage ============ */
-const KEY="ccm_agents_v1";
-function demoAgents(){
-  return DEMO.map((d,i)=>({id:i+1,firstName:d[0],lastName:d[1],email:`${d[0]}.${d[1]}@exemple.com`.toLowerCase(),
-    role:d[2]==="M"?"MAILING_AGENT":"GOLD_CALLER",team:TEAMS[Math.floor(i/3)],active:true,username:`${d[0]}.${d[1]}`.toLowerCase(),photo:"",pw:null}));
+
+/* ============ Données chargées depuis Laravel ============ */
+
+let agents = [];
+let teams = [];
+let inactiveTeams = new Set();
+
+function normalizeAgent(a) {
+  const parts = (a.name || "").trim().split(/\s+/);
+
+  return {
+    id: a.id,
+    firstName: parts.shift() || "",
+    lastName: parts.join(" "),
+    name: a.name || "",
+    email: a.email || "",
+    username: (a.email || "").split("@")[0],
+    role: a.role,
+    team: a.teams?.[0] ? String(a.teams[0].id) : "",
+    teamName: a.teams?.[0]?.name || "",
+    active: a.status === "ACTIVE",
+    photo: "",
+    pw: null
+  };
 }
-let agents, inactiveTeams = new Set();
-function load(){ try{ agents=JSON.parse(localStorage.getItem(KEY)); }catch{ agents=null; }
-  try{ inactiveTeams=new Set(JSON.parse(localStorage.getItem(KEY+"_off")||"[]")); }catch{} if(!Array.isArray(agents)) agents=demoAgents();
-  agents.forEach(a=>{ a.username??=`${a.firstName}.${a.lastName}`.toLowerCase().replace(/[^a-z0-9._-]/g,""); a.photo??=""; a.pw??=null; }); }
-function save(){ try{ localStorage.setItem(KEY,JSON.stringify(agents)); localStorage.setItem(KEY+"_off",JSON.stringify([...inactiveTeams])); }catch{} }
-load();
+
+function normalizeTeam(t) {
+  return {
+    id: t.id,
+    name: t.name,
+    code: t.code,
+    is_active: !!t.is_active,
+    mailing_agents_count: t.mailing_agents_count || 0,
+    gold_callers_count: t.gold_callers_count || 0
+  };
+}
+
+async function loadAdminData() {
+  try {
+    const [agentData, teamData] = await Promise.all([
+      apiRequest("/admin/agents"),
+      apiRequest("/admin/teams")
+    ]);
+
+    agents = (agentData.agents || []).map(normalizeAgent);
+    teams = (teamData.teams || []).map(normalizeTeam);
+
+    render();
+  } catch (error) {
+    console.error("Erreur de chargement :", error);
+    alert("Impossible de charger les données : " + error.message);
+  }
+}
+
 
 /* ============ Données simulées de performance ============ */
 function rng(seed){ return ()=>{ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return((t^t>>>14)>>>0)/4294967296; }; }
@@ -119,7 +161,18 @@ function openModal(html,onSubmit){
   b.querySelectorAll("[data-close]").forEach(x=>x.onclick=close);
   b.querySelector("form").onsubmit=async e=>{ e.preventDefault(); if((await onSubmit(new FormData(e.target)))!==false) close(); };
 }
-const teamOptions=(sel,blank)=>(blank?`<option value="">Non affecté</option>`:"")+TEAMS.map(t=>`<option ${t===sel?"selected":""}>${t}</option>`).join("");
+
+const teamOptions = (sel, blank) =>
+  (blank ? `<option value="">Non affecté</option>` : "") +
+  teams
+    .filter(t => t.is_active)
+    .map(t => `
+      <option value="${t.id}"
+        ${String(t.id) === String(sel) ? "selected" : ""}>
+        ${esc(t.name)} (${esc(t.code)})
+      </option>
+    `).join("");
+
 const head=(eye,title,right="")=>`<header class="admin-header"><div><span class="admin-eyebrow">${eye}</span><h1>${title}</h1></div>${right}</header>`;
 const footer=t=>`<footer class="admin-footer">CALL CENTER MANAGER • ${t}</footer>`;
 const stat=(i,l,v,d)=>`<article class="admin-stat-card"><span class="admin-stat-icon">${i}</span><span>${l}</span><strong>${v}</strong><small>${d}</small></article>`;
@@ -142,21 +195,130 @@ pages["/"] = ()=>{
 
 /* ---- Agents ---- */
 const A={q:"",role:"ALL",team:"ALL",status:"ALL"};
-pages["/agents"] = ()=>{
-  const q=A.q.toLowerCase();
-  const list=agents.filter(a=>(`${a.firstName} ${a.lastName} ${a.email} ${a.username}`.toLowerCase().includes(q))&&(A.role==="ALL"||a.role===A.role)&&(A.team==="ALL"||a.team===A.team)&&(A.status==="ALL"||(A.status==="ACTIVE")===a.active));
-  return head("RESSOURCES HUMAINES","Gestion des agents",`<button class="btn primary" data-act="agent-add">+ Ajouter un agent</button>`)+
-  `<div class="notice"><strong>Mode aperçu</strong>Les données sont enregistrées dans le navigateur (localStorage), pas dans une base de données.</div>
-  <section class="admin-section"><div class="admin-stats-grid">${stat("♙","Total des agents",agents.length,"Aperçu local")}${stat("✉","Agents Mailing",agents.filter(a=>a.role==="MAILING_AGENT").length,"Aperçu local")}${stat("☎","Agents Gold Caller",agents.filter(a=>a.role==="GOLD_CALLER").length,"Aperçu local")}${stat("●","Agents actifs",agents.filter(a=>a.active).length,"Aperçu local")}</div></section>
-  <section class="admin-section"><div class="admin-section-heading"><div><span class="admin-eyebrow">ANNUAIRE DU PERSONNEL</span><h2>Liste des agents</h2></div><span class="admin-coming">${list.length} résultat(s)</span></div>
-  <div class="toolbar"><input type="search" id="a-q" placeholder="Rechercher un nom, un pseudo ou un e-mail..." value="${esc(A.q)}">
-  <select data-f="role"><option value="ALL">Tous les rôles</option><option value="MAILING_AGENT" ${A.role==="MAILING_AGENT"?"selected":""}>Mailing</option><option value="GOLD_CALLER" ${A.role==="GOLD_CALLER"?"selected":""}>Gold Caller</option></select>
-  <select data-f="team"><option value="ALL">Toutes les équipes</option>${teamOptions(A.team)}</select>
-  <select data-f="status"><option value="ALL">Tous les statuts</option><option value="ACTIVE" ${A.status==="ACTIVE"?"selected":""}>Actifs</option><option value="INACTIVE" ${A.status==="INACTIVE"?"selected":""}>Inactifs</option></select></div>
-  <div class="table-wrap"><table><thead><tr><th>AGENT</th><th>PSEUDO / ID</th><th>RÔLE</th><th>ÉQUIPE</th><th>STATUT</th><th>ACTIONS</th></tr></thead><tbody>
-  ${list.map(a=>`<tr><td><div class="agent-cell">${av(a)}<div><strong>${esc(a.firstName)} ${esc(a.lastName)}</strong><small>${esc(a.email)}</small></div></div></td><td><code>@${esc(a.username)}</code>${a.pw?"":`<small>Mot de passe non défini</small>`}</td><td>${a.role==="MAILING_AGENT"?"Mailing":"Gold Caller"}</td><td>${esc(a.team)||"Non affecté"}</td><td><span class="tag ${a.active?"t-green":"t-grey"}">${a.active?"Actif":"Inactif"}</span></td>
-  <td><div class="row-actions"><button class="btn" data-act="agent-edit" data-id="${a.id}">Modifier</button><button class="btn" data-act="agent-toggle" data-id="${a.id}">${a.active?"Désactiver":"Activer"}</button><button class="btn" data-act="agent-del" data-id="${a.id}">Supprimer</button></div></td></tr>`).join("")||`<tr><td colspan="6" style="text-align:center;padding:30px">Aucun agent à afficher</td></tr>`}
-  </tbody></table></div></section>`+footer("Gestion des agents");
+
+pages["/agents"] = () => {
+  const q = A.q.toLowerCase();
+
+  const list = agents.filter(a =>
+    `${a.firstName} ${a.lastName} ${a.email} ${a.username}`
+      .toLowerCase().includes(q) &&
+    (A.role === "ALL" || a.role === A.role) &&
+    (A.team === "ALL" || String(a.team) === String(A.team)) &&
+    (A.status === "ALL" || (A.status === "ACTIVE") === a.active)
+  );
+
+  return head(
+    "RESSOURCES HUMAINES",
+    "Gestion des agents",
+    `<button class="btn primary" data-act="agent-add">+ Ajouter un agent</button>`
+  ) +
+
+  `<section class="admin-section">
+    <div class="admin-stats-grid">
+      ${stat("♙","Total des agents",agents.length,"Enregistrés")}
+      ${stat("✉","Agents Mailing",agents.filter(a=>a.role==="MAILING_AGENT").length,"Enregistrés")}
+      ${stat("☎","Agents Gold Caller",agents.filter(a=>a.role==="GOLD_CALLER").length,"Enregistrés")}
+      ${stat("●","Agents actifs",agents.filter(a=>a.active).length,"Enregistrés")}
+    </div>
+  </section>
+
+  <section class="admin-section">
+    <div class="admin-section-heading">
+      <div>
+        <span class="admin-eyebrow">ANNUAIRE DU PERSONNEL</span>
+        <h2>Liste des agents</h2>
+      </div>
+      <span class="admin-coming">${list.length} résultat(s)</span>
+    </div>
+
+    <div class="toolbar">
+      <input type="search" id="a-q"
+        placeholder="Rechercher un nom, un pseudo ou un e-mail..."
+        value="${esc(A.q)}">
+
+      <select data-f="role">
+        <option value="ALL">Tous les rôles</option>
+        <option value="MAILING_AGENT" ${A.role==="MAILING_AGENT"?"selected":""}>Mailing</option>
+        <option value="GOLD_CALLER" ${A.role==="GOLD_CALLER"?"selected":""}>Gold Caller</option>
+      </select>
+
+      <select data-f="team">
+        <option value="ALL">Toutes les équipes</option>
+        ${teamOptions(A.team)}
+      </select>
+
+      <select data-f="status">
+        <option value="ALL">Tous les statuts</option>
+        <option value="ACTIVE" ${A.status==="ACTIVE"?"selected":""}>Actifs</option>
+        <option value="INACTIVE" ${A.status==="INACTIVE"?"selected":""}>Inactifs</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>AGENT</th>
+            <th>PSEUDO / ID</th>
+            <th>RÔLE</th>
+            <th>ÉQUIPE</th>
+            <th>STATUT</th>
+            <th>ACTIONS</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          ${list.map(a => `
+            <tr>
+              <td>
+                <div class="agent-cell">
+                  ${av(a)}
+                  <div>
+                    <strong>${esc(a.firstName)} ${esc(a.lastName)}</strong>
+                    <small>${esc(a.email)}</small>
+                  </div>
+                </div>
+              </td>
+
+              <td>
+                <code>@${esc(a.username)}</code>
+              </td>
+
+              <td>${a.role==="MAILING_AGENT"?"Mailing":"Gold Caller"}</td>
+
+              <td>${esc(a.teamName || "Non affecté")}</td>
+
+              <td>
+                <span class="tag ${a.active?"t-green":"t-grey"}">
+                  ${a.active?"Actif":"Inactif"}
+                </span>
+              </td>
+
+              <td>
+                <div class="row-actions">
+                  <button class="btn" data-act="agent-edit" data-id="${a.id}">
+                    Modifier
+                  </button>
+                  <button class="btn" data-act="agent-toggle" data-id="${a.id}">
+                    ${a.active?"Désactiver":"Activer"}
+                  </button>
+                  <button class="btn" data-act="agent-del" data-id="${a.id}">
+                    Supprimer
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `).join("") || `
+            <tr>
+              <td colspan="6" style="text-align:center;padding:30px">
+                Aucun agent à afficher
+              </td>
+            </tr>
+          `}
+        </tbody>
+      </table>
+    </div>
+  </section>` + footer("Gestion des agents");
 };
 
 async function sha256(t){
@@ -183,41 +345,91 @@ function resizePhoto(file){
     r.readAsDataURL(file);
   });
 }
-function agentModal(id){
-  const a=agents.find(x=>x.id===id)||{firstName:"",lastName:"",email:"",username:"",role:"MAILING_AGENT",team:"",photo:"",pw:null};
-  let photo=a.photo, userTouched=!!a.username;
-  openModal(`<div class="modal-head"><div><span class="admin-eyebrow">GESTION DU PERSONNEL</span><h2>${id?"Modifier l'agent":"Ajouter un agent"}</h2></div><button type="button" data-close>×</button></div>
-  <div class="photo-row"><div id="ph-prev" class="photo-prev"></div><div><label class="btn" for="ph-file" style="display:inline-grid;place-items:center">Choisir une photo</label><input id="ph-file" type="file" accept="image/*" hidden>
-  <button type="button" class="btn" id="ph-del" style="margin-left:6px">Retirer</button><small class="hint">Photo de profil (carrée, JPG/PNG)</small></div></div>
-  <label>Prénom</label><input name="firstName" id="f-fn" required value="${esc(a.firstName)}">
-  <label>Nom</label><input name="lastName" id="f-ln" required value="${esc(a.lastName)}">
-  <label>Pseudo / ID de connexion</label><input name="username" id="f-un" required minlength="3" maxlength="20" pattern="[a-z0-9._\\-]+" placeholder="ex : aina.rakoto" value="${esc(a.username)}"><small class="hint">3 à 20 caractères : lettres minuscules, chiffres, . _ -</small>
-  <label>Adresse e-mail</label><input name="email" type="email" required value="${esc(a.email)}">
-  <label>Mot de passe ${id?"(laisser vide pour conserver)":""}</label>
-  <div class="pw-row"><input name="pw" id="f-pw" type="password" autocomplete="new-password" minlength="8" ${id?"":"required"} placeholder="8 caractères minimum"><button type="button" class="btn" id="pw-show">Afficher</button><button type="button" class="btn" id="pw-gen">Générer</button></div>
-  <label>Confirmer le mot de passe</label><input name="pw2" id="f-pw2" type="password" autocomplete="new-password" ${id?"":"required"}>
-  <label>Rôle</label><select name="role">${Object.entries(ROLES).map(([k,v])=>`<option value="${k}" ${k===a.role?"selected":""}>${v}</option>`).join("")}</select>
-  <label>Équipe</label><select name="team">${teamOptions(a.team,true)}</select>
-  <div class="modal-actions"><button type="button" class="btn" data-close>Annuler</button><button class="btn primary">Enregistrer</button></div>`,async fd=>{
-    const v=Object.fromEntries(fd); ["firstName","lastName","email"].forEach(k=>v[k]=v[k].trim()); v.username=v.username.trim().toLowerCase();
-    if(agents.some(x=>x.id!==id&&x.username===v.username)){ alert("Ce pseudo est déjà utilisé."); return false; }
-    if(v.pw||!id){ if(v.pw.length<8){ alert("Le mot de passe doit contenir au moins 8 caractères."); return false; } if(v.pw!==v.pw2){ alert("Les mots de passe ne correspondent pas."); return false; } }
-    if(v.team){ const n=agents.filter(x=>x.id!==id&&x.team===v.team&&x.role===v.role).length, lim=v.role==="MAILING_AGENT"?2:1;
-      if(n>=lim){ alert("Capacité maximale atteinte pour ce rôle dans "+v.team+"."); return false; } }
-    let pw=a.pw; if(v.pw){ pw=await sha256(v.pw); if(!pw){ alert("Le hachage du mot de passe n'est pas disponible ici : ouvrez la page via http://localhost ou https."); return false; } }
-    const data={firstName:v.firstName,lastName:v.lastName,email:v.email,username:v.username,role:v.role,team:v.team,photo,pw};
-    if(id) Object.assign(agents.find(x=>x.id===id),data); else agents.push({id:Date.now(),active:true,...data});
-    save(); render(); });
 
-  const prev=()=>{ $("#ph-prev").innerHTML=photo?`<img src="${photo}" alt="">`:esc(($("#f-fn").value||"?")[0]).toUpperCase(); }; prev();
-  $("#ph-file").onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ photo=await resizePhoto(f); prev(); }catch{ alert("Image illisible."); } };
-  $("#ph-del").onclick=()=>{ photo=""; prev(); };
-  $("#f-un").oninput=()=>userTouched=true;
-  const sug=()=>{ if(!userTouched&&!id) $("#f-un").value=`${$("#f-fn").value}.${$("#f-ln").value}`.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9._-]/g,"").replace(/^\.|\.$/g,"").slice(0,20); prev(); };
-  $("#f-fn").oninput=sug; $("#f-ln").oninput=sug;
-  $("#pw-show").onclick=e=>{ const h=$("#f-pw").type==="password"; $("#f-pw").type=$("#f-pw2").type=h?"text":"password"; e.target.textContent=h?"Masquer":"Afficher"; };
-  $("#pw-gen").onclick=()=>{ const c="abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%",r=crypto.getRandomValues(new Uint32Array(12)); $("#f-pw").value=$("#f-pw2").value=[...r].map(x=>c[x%c.length]).join(""); $("#f-pw").type=$("#f-pw2").type="text"; $("#pw-show").textContent="Masquer"; };
+function agentModal(id) {
+  if (id) {
+    alert("La modification des agents sera connectée à l'API dans la prochaine étape.");
+    return;
+  }
+
+  openModal(`
+    <div class="modal-head">
+      <div>
+        <span class="admin-eyebrow">GESTION DU PERSONNEL</span>
+        <h2>Ajouter un agent</h2>
+      </div>
+      <button type="button" data-close>×</button>
+    </div>
+
+    <label>Nom complet</label>
+    <input name="name" required maxlength="150" placeholder="Ex : Aina Rakoto">
+
+    <label>Adresse e-mail</label>
+    <input name="email" type="email" required placeholder="agent@exemple.com">
+
+    <label>Mot de passe</label>
+    <input name="pw" type="password" required minlength="8" autocomplete="new-password">
+
+    <label>Confirmer le mot de passe</label>
+    <input name="pw2" type="password" required autocomplete="new-password">
+
+    <label>Rôle</label>
+    <select name="role" required>
+      <option value="MAILING_AGENT">Agent Mailing</option>
+      <option value="GOLD_CALLER">Agent Gold Caller</option>
+    </select>
+
+    <label>Équipe</label>
+    <select name="team_id" required>
+      <option value="">Sélectionner une équipe</option>
+      ${teamOptions("", false)}
+    </select>
+
+    <div class="modal-actions">
+      <button type="button" class="btn" data-close>Annuler</button>
+      <button class="btn primary">Enregistrer</button>
+    </div>
+  `, async fd => {
+    const v = Object.fromEntries(fd);
+
+    if (v.pw.length < 8) {
+      alert("Le mot de passe doit contenir au moins 8 caractères.");
+      return false;
+    }
+
+    if (v.pw !== v.pw2) {
+      alert("Les mots de passe ne correspondent pas.");
+      return false;
+    }
+
+    if (!v.team_id) {
+      alert("Veuillez sélectionner une équipe.");
+      return false;
+    }
+
+    try {
+      await apiRequest("/admin/agents", {
+        method: "POST",
+        body: JSON.stringify({
+          name: v.name.trim(),
+          email: v.email.trim(),
+          password: v.pw,
+          role: v.role,
+          team_id: Number(v.team_id)
+        })
+      });
+
+      alert("Agent créé avec succès.");
+
+      await loadAdminData();
+
+    } catch (error) {
+      alert(error.message);
+      return false;
+    }
+  });
 }
+
 
 /* ---- Équipes ---- */
 const E={q:"",f:"ALL"};
@@ -640,5 +852,5 @@ view.addEventListener("change",async e=>{
 $("#theme").addEventListener("click",()=>{ S.theme=document.documentElement.classList.contains("dark-mode")?"dark":"light"; persist(); });
 
 apply(true);
-render();
+loadAdminData();
 })();
