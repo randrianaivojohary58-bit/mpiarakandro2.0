@@ -25,6 +25,7 @@ class Prospect extends Model
         'status',
         'notes',
         'converted_at',
+        'unread_count',   // 🆕 compteur de messages non lus
     ];
 
     protected function casts(): array

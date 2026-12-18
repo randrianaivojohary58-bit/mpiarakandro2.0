@@ -90,6 +90,20 @@ Route::middleware('auth:sanctum')->group(function () {
                 '/prospects/{prospectId}/messages/bot',
                 [MessageController::class, 'storeBot']
             );
+
+            Route::post(
+                '/prospects/{prospectId}/messages/start',
+                [MessageController::class, 'startBot']
+            );
+
+            // 🆕 Marquer comme lu
+            Route::post(
+                '/prospects/{prospectId}/read',
+                [MessageController::class, 'markRead']
+            );
+
+            // 🌐 Traduction FR ⇄ DE (via l'IA)
+            Route::post('/translate', [MessageController::class, 'translate']);
         });
 
 });

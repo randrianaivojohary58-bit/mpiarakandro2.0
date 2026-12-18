@@ -26,12 +26,19 @@
     if (res.status === 401) {
       sessionStorage.removeItem('token');
       sessionStorage.removeItem('user');
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
       window.location.href = 'login.html';
       throw new Error('Session expirée, reconnectez-vous.');
     }
 
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.message || `Erreur ${res.status}`);
+    if (!res.ok) {
+      const err = new Error((data.message || `Erreur ${res.status}`) + (data.detail ? ' — ' + data.detail : ''));
+      err.status     = res.status;
+      err.retryAfter = data.retry_after;
+      throw err;
+    }
     return data;
   }
 
@@ -48,6 +55,18 @@
     sendBotMessage: (pid, text) => apiFetch(`/mailing/prospects/${pid}/messages/bot`, {
       method: 'POST',
       body: JSON.stringify({ content: text }),
+    }),
+    startBotMessage: (pid) => apiFetch(`/mailing/prospects/${pid}/messages/start`, {
+      method: 'POST',
+    }),
+    // Traduction : target = 'de' (agent → prospect) ou 'fr' (affichage)
+    translate: (text, target) => apiFetch('/mailing/translate', {
+      method: 'POST',
+      body: JSON.stringify({ text, target }),
+    }),
+    // 🆕 Marquer comme lu
+    markRead: (pid) => apiFetch(`/mailing/prospects/${pid}/read`, {
+      method: 'POST',
     }),
   };
 })();

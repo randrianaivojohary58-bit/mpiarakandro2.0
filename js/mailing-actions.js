@@ -36,65 +36,52 @@ function openModal(title, contentHTML, onConfirm) {
 
 // ---------- Lien bancaire ----------
 async function sendBankLink() {
-  if (!current) return;
+  const p = current;
+  if (!p) return;
   const link = 'https://paiement.exemple.com/' + Math.random().toString(36).slice(2, 10);
   try {
-    const res = await MailingAPI.sendMessage(current.id, `🔗 Lien bancaire : ${link}`);
+    const deText = `🔗 Zahlungslink : ${link}`;
+    trDone.set('fr|' + deText, `🔗 Lien bancaire : ${link}`);
+    const res = await MailingAPI.sendMessage(p.id, deText);
     const m   = res.sent_message;
-    current.msgs.push({ who: 'me', text: m.content, time: formatMsgTime(m.sent_at), raw: m });
-    current.lastMessage   = m.content;
-    current.lastMessageAt = m.sent_at;
+    p.msgs.push({ who: 'me', text: m.content, time: formatMsgTime(m.sent_at), raw: m });
+    p.lastMessage   = m.content;
+    p.lastMessageAt = m.sent_at;
     renderChat();
     renderList();
-    toast('Lien bancaire envoyé à ' + current.name);
+    toast('Lien bancaire envoyé à ' + p.name);
   } catch (err) { toast('❌ ' + err.message); }
 }
 
-// ---------- Photos ----------
-function sendPhotos() {
-  if (!current) return;
+// ---------- Photos / Vidéos ----------
+function pickAndSend(accept, icon, label, labelDe) {
+  const p = current;               // on fige le prospect visé
+  if (!p) return;
   const input = document.createElement('input');
-  input.type = 'file'; input.accept = 'image/*'; input.multiple = true;
+  input.type = 'file'; input.accept = accept; input.multiple = true;
   input.onchange = async () => {
     const files = [...input.files];
     if (!files.length) return;
+    let sent = 0;
     for (const f of files) {
       try {
-        const res = await MailingAPI.sendMessage(current.id, `📷 Photo : ${f.name}`);
+        const deText = `${icon} ${labelDe} : ${f.name}`;
+        trDone.set('fr|' + deText, `${icon} ${label} : ${f.name}`);
+        const res = await MailingAPI.sendMessage(p.id, deText);
         const m   = res.sent_message;
-        current.msgs.push({ who: 'me', text: m.content, time: formatMsgTime(m.sent_at), raw: m });
-        current.lastMessage   = m.content;
-        current.lastMessageAt = m.sent_at;
+        p.msgs.push({ who: 'me', text: m.content, time: formatMsgTime(m.sent_at), raw: m });
+        p.lastMessage   = m.content;
+        p.lastMessageAt = m.sent_at;
+        sent++;
       } catch (err) { toast('❌ ' + err.message); }
     }
     renderChat(); renderList();
-    toast(files.length + ' photo(s) envoyée(s) à ' + current.name);
+    if (sent) toast(`${sent} ${label.toLowerCase()}(s) envoyée(s) à ${p.name}`);
   };
   input.click();
 }
-
-// ---------- Vidéos ----------
-function sendVideos() {
-  if (!current) return;
-  const input = document.createElement('input');
-  input.type = 'file'; input.accept = 'video/*'; input.multiple = true;
-  input.onchange = async () => {
-    const files = [...input.files];
-    if (!files.length) return;
-    for (const f of files) {
-      try {
-        const res = await MailingAPI.sendMessage(current.id, `🎬 Vidéo : ${f.name}`);
-        const m   = res.sent_message;
-        current.msgs.push({ who: 'me', text: m.content, time: formatMsgTime(m.sent_at), raw: m });
-        current.lastMessage   = m.content;
-        current.lastMessageAt = m.sent_at;
-      } catch (err) { toast('❌ ' + err.message); }
-    }
-    renderChat(); renderList();
-    toast(files.length + ' vidéo(s) envoyée(s) à ' + current.name);
-  };
-  input.click();
-}
+const sendPhotos = () => pickAndSend('image/*', '📷', 'Photo', 'Foto');
+const sendVideos = () => pickAndSend('video/*', '🎬', 'Vidéo', 'Video');
 
 // ---------- Relances ----------
 function timeAgo(ts) {
@@ -162,21 +149,23 @@ function scheduleFollowUp() {
 
 // ---------- Transfert Gold Caller ----------
 function switchToGold() {
-  if (!current) return;
+  const p = current;
+  if (!p) return;
   openModal('Passer au Gold Caller', `
-    <p>Le prospect <strong>${escapeHTML(current.name)}</strong> sera transféré à un Gold Caller.</p>
+    <p>Le prospect <strong>${escapeHTML(p.name)}</strong> sera transféré à un Gold Caller.</p>
     <p>Confirmer le transfert ?</p>
   `, async () => {
     try {
-      const res = await MailingAPI.sendMessage(current.id,
-        `📞 Transfert au Gold Caller demandé`);
+      const deText = '📞 Weiterleitung an einen Gold Caller angefragt';
+      trDone.set('fr|' + deText, '📞 Transfert au Gold Caller demandé');
+      const res = await MailingAPI.sendMessage(p.id, deText);
       const m = res.sent_message;
-      current.msgs.push({ who: 'me', text: m.content, time: formatMsgTime(m.sent_at), raw: m });
-      current.lastMessage   = m.content;
-      current.lastMessageAt = m.sent_at;
-      current.note          = 'Transféré au Gold Caller';
+      p.msgs.push({ who: 'me', text: m.content, time: formatMsgTime(m.sent_at), raw: m });
+      p.lastMessage   = m.content;
+      p.lastMessageAt = m.sent_at;
+      p.note          = 'Transféré au Gold Caller';
       renderChat(); renderList();
-      toast(current.name + ' transféré au Gold Caller');
+      toast(p.name + ' transféré au Gold Caller');
     } catch (err) { toast('❌ ' + err.message); }
   });
 }
