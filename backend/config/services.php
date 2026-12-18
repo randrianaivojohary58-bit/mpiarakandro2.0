@@ -6,12 +6,6 @@ return [
     |--------------------------------------------------------------------------
     | Third Party Services
     |--------------------------------------------------------------------------
-    |
-    | This file is for storing the credentials for third party services such
-    | as Resend, Postmark, AWS, and more. This file provides the de facto
-    | location for this type of information, allowing packages to have
-    | a conventional file to locate the various service credentials.
-    |
     */
 
     'postmark' => [
@@ -29,11 +23,18 @@ return [
     ],
 
     'livecreator' => [
-    'base_url' => env('LIVECREATOR_BASE_URL', 'https://api.livecreator.example.com/v1'),
-    'api_key'  => env('LIVECREATOR_API_KEY'),
-    'timeout'  => env('LIVECREATOR_TIMEOUT', 15),
-],
+        'base_url' => env('LIVECREATOR_BASE_URL', 'https://api.livecreator.example.com/v1'),
+        'api_key'  => env('LIVECREATOR_API_KEY'),
+        'timeout'  => env('LIVECREATOR_TIMEOUT', 15),
+    ],
 
+    // ---------- IA (bot prospect) ----------
+    'ai' => [
+        'provider' => env('AI_PROVIDER', 'groq'),
+        'api_key'  => env('AI_API_KEY'),
+        'model'    => env('AI_MODEL', 'llama-3.3-70b-versatile'),
+        'base_url' => env('AI_BASE_URL', 'https://api.groq.com/openai/v1'),
+    ],
 
     'slack' => [
         'notifications' => [

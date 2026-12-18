@@ -1,5 +1,5 @@
 // ============================================================
-// Page Mailing — liste prospects + chat (API réelle)
+// Page Mailing — liste prospects + chat (API réelle + IA)
 // ============================================================
 
 // ---------- Layout + stats dynamiques ----------
@@ -33,11 +33,6 @@ function renderStats(stats, teamName) {
   console.log('[mailing] header créé avec stats initiales');
 }
 
-/**
- * Charge les stats :
- * - 1re fois : crée le header (via layout())
- * - fois suivantes : met à jour via updateStats() sans dupliquer
- */
 async function loadStats() {
   try {
     const data = await MailingAPI.getStats();
@@ -47,9 +42,6 @@ async function loadStats() {
       renderStats(data.stats, data.team?.name);
     } else if (typeof window.updateStats === 'function') {
       window.updateStats(data.stats, data.team?.name);
-      console.log('[mailing] stats mises à jour via updateStats');
-    } else {
-      console.warn('[mailing] window.updateStats absent dans layout.js !');
     }
   } catch (err) {
     console.error('[mailing] loadStats:', err);
@@ -57,8 +49,8 @@ async function loadStats() {
   }
 }
 
-let prospects = [];
-let current   = null;
+let prospects   = [];
+let current     = null;
 let currentTeam = null;
 let pollingTimer = null;
 let statsTimer   = null;
@@ -156,7 +148,7 @@ function normalizeProspect(p) {
   };
 }
 
-// ---------- Détection auteur (sender_type prioritaire) ----------
+// ---------- Détection auteur ----------
 function isMeMessage(m) {
   if (m.sender_type === 'PROSPECT') return false;
   if (m.sender_type === 'AGENT' || m.sender_type === 'SYSTEM') return true;
@@ -181,7 +173,6 @@ async function loadInbox() {
     startPolling();
     loadStats();
 
-    // 📊 Polling des stats toutes les 30 s
     if (statsTimer) clearInterval(statsTimer);
     statsTimer = setInterval(loadStats, 30 * 1000);
   } catch (err) {
@@ -266,7 +257,7 @@ async function selectProspect(p) {
   }
 }
 
-// ---------- Rendu chat (avatar par auteur réel) ----------
+// ---------- Rendu chat ----------
 function renderChat() {
   const nameEl = $('#chatName');
   const box    = $('#messages');
@@ -316,7 +307,7 @@ function renderChat() {
   box.scrollTop = box.scrollHeight;
 }
 
-// ---------- Envoi message (POST réel) + déclenche bot + refresh stats ----------
+// ---------- Envoi message + déclenche bot IA ----------
 const formEl = $('#msgForm');
 if (formEl) {
   formEl.onsubmit = async e => {
@@ -348,7 +339,6 @@ if (formEl) {
 
       simulateBotReply(current, text);
 
-      // 📊 Rafraîchit les stats en place
       setTimeout(loadStats, 500);
 
     } catch (err) {
@@ -398,7 +388,7 @@ const searchEl = $('#search');
 if (searchEl) searchEl.oninput = renderList;
 
 // ============================================================
-// 🤖 Bot IA simulé — répond automatiquement au nom du prospect
+// 🤖 Bot IA réel — appelle l'API Groq via le backend
 // ============================================================
 
 function showTypingIndicator(p) {
@@ -420,52 +410,17 @@ function hideTypingIndicator() {
   if (row) row.remove();
 }
 
-function botReplyFor(agentText) {
-  const t = agentText.toLowerCase();
-
-  if (/(tarif|prix|combien|coût|cout)/.test(t))
-    return "Quels sont vos tarifs exactement ?";
-  if (/(lien|paiement|banque|payer)/.test(t))
-    return "D'accord, envoyez-moi le lien de paiement, je vais régler.";
-  if (/(photo|image)/.test(t))
-    return "J'ai bien reçu la photo, merci.";
-  if (/(vidéo|video)/.test(t))
-    return "Merci pour la vidéo, je vais la regarder.";
-  if (/(bonjour|salut|bonsoir)/.test(t))
-    return "Bonjour, oui je suis disponible.";
-  if (/(merci)/.test(t))
-    return "Avec plaisir !";
-  if (/(gold|appel|téléphone|telephone)/.test(t))
-    return "Oui, appelez-moi quand vous voulez.";
-  if (/(rendez-vous|rdv|demain)/.test(t))
-    return "Demain après-midi c'est possible.";
-  if (/(\?|comment|pourquoi|quand|où|ou)/.test(t))
-    return "Bonne question, laissez-moi vérifier et je reviens vers vous.";
-
-  const fallbacks = [
-    "D'accord, je note.",
-    "Très bien, merci pour l'information.",
-    "Je vais réfléchir et je vous redis.",
-    "Pouvez-vous m'en dire plus ?",
-    "Ok, ça me convient.",
-  ];
-  return fallbacks[Math.floor(Math.random() * fallbacks.length)];
-}
-
 async function simulateBotReply(prospect, agentText) {
   if (!prospect || !prospect.loaded) return;
 
   showTypingIndicator(prospect);
 
-  const delay = 1500 + Math.random() * 1500;
-  await new Promise(r => setTimeout(r, delay));
+  await new Promise(r => setTimeout(r, 1500 + Math.random() * 1000));
 
   hideTypingIndicator();
 
-  const replyText = botReplyFor(agentText);
-
   try {
-    const res = await MailingAPI.sendBotMessage(prospect.id, replyText);
+    const res = await MailingAPI.sendBotMessage(prospect.id, agentText);
     const m   = res.sent_message;
 
     prospect.msgs.push({
@@ -486,12 +441,19 @@ async function simulateBotReply(prospect, agentText) {
     }
 
     if (typeof toast === 'function')
-      toast('🤖 ' + prospect.name + ' : ' + previewOf(replyText));
+      toast('🤖 ' + prospect.name + ' : ' + previewOf(m.content));
 
-    // 📊 Rafraîchit les stats après la réponse bot
     setTimeout(loadStats, 500);
   } catch (err) {
     console.error('[mailing] simulateBotReply:', err);
+    const fallback = "D'accord, je vais réfléchir.";
+    prospect.msgs.push({
+      who:  'them',
+      text: fallback,
+      time: formatMsgTime(new Date().toISOString()),
+    });
+    renderChat();
+    renderList();
   }
 }
 
