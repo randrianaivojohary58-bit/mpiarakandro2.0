@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CALL CENTER MANAGER – Administration</title>
 <script>
-/* ✅ Utilise le même système que les autres pages : classe .dark-mode sur <html> */
+/* Même système de thème que les autres pages : classe .dark-mode sur <html> */
 try{
   var t = localStorage.getItem("theme") || localStorage.getItem("ccm_theme");
   var isDark = t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
@@ -22,7 +22,7 @@ function logoFail(i){var s=document.createElement("span");s.className=i.classNam
   <button class="admin-mobile-overlay" id="overlay" aria-label="Fermer le menu"></button>
   <aside class="admin-sidebar">
     <div class="admin-brand">
-      <img src="images/logo.webp" alt="Logo CALL CENTER MANAGER" class="admin-brand-logo" onerror="logoFail(this)">
+      <img src="img/logo.webp" alt="Logo CALL CENTER MANAGER" class="admin-brand-logo" onerror="logoFail(this)">
       <div class="admin-brand-text"><strong>CALL CENTER</strong><small>MANAGER</small></div>
       <button class="admin-collapse-button" id="collapse" aria-label="Replier le menu">«</button>
     </div>

@@ -254,9 +254,9 @@ function chart(series,lab){
    <text x="${x+bw*.35}" y="${h-10}" font-size="9" text-anchor="middle" style="fill:var(--muted)">${esc(lab(s.k))}</text>`; }).join("")}</svg>`;
 }
 
-/* ---- Placeholder ---- */
+/* ---- Placeholder (remplacé par le module Paramètres plus bas) ---- */
 const placeholder=(eye,t,msg,ic)=>()=>head(eye,t)+`<div class="admin-panel admin-placeholder-panel"><div class="admin-stat-icon" style="margin:0 auto 10px">${ic}</div><strong>Module en préparation</strong><p>${msg}</p></div>`+footer(t);
-pages["/parametres"]=placeholder("ADMINISTRATION / PARAMÈTRES","Paramètres","Je n'avais pas le fichier de cette page : envoyez-le et je le convertis.","⚙");
+pages["/parametres"]=placeholder("ADMINISTRATION / PARAMÈTRES","Paramètres","Module en préparation.","⚙");
 
 /* ---- Présences ---- */
 const PR={q:"",team:"ALL",shift:"ALL",status:"ALL"};
@@ -271,12 +271,13 @@ function attendance(){
 pages["/presences"] = ()=>{
   const all=attendance(), list=all.filter(i=>i.name.toLowerCase().includes(PR.q.toLowerCase())&&(PR.team==="ALL"||i.team===PR.team)&&(PR.shift==="ALL"||i.shift===PR.shift)&&(PR.status==="ALL"||i.status===PR.status));
   const c=s=>all.filter(i=>i.status===s).length;
+  const tot=SHIFTS.reduce((s,x)=>{ const[a,b]=x.start.split(":").map(Number),[c2,d]=x.end.split(":").map(Number); return s+(c2*60+d)-(a*60+b); },0);
   return head("ADMINISTRATION / PRÉSENCES","Présences et horaires")+
   `<section class="admin-section"><div class="admin-section-heading"><div><span class="admin-eyebrow">VUE QUOTIDIENNE</span><h2>État des présences</h2></div><span class="admin-coming">Données simulées</span></div>
   <div class="admin-stats-grid">${stat("✓","Présents",c("PRESENT"),"Agents pointés présents")}${stat("◷","En retard",c("LATE"),"Agents arrivés en retard")}${stat("×","Absents",c("ABSENT"),"Absences enregistrées")}${stat("…","Non pointés",c("PENDING"),"Pointages non disponibles")}</div></section>
   <section class="admin-section"><div class="admin-section-heading"><div><span class="admin-eyebrow">ORGANISATION DU TRAVAIL</span><h2>Planning des tranches horaires</h2></div></div>
-  <div class="shift-grid">${SHIFTS.map(s=>`<article class="shift-card"><span>${s.id}</span> <small>${s.name}</small><strong>${s.start} – ${s.end}</strong><small>Horaire de travail</small></article>`).join("")}</div>
-  <div class="shift-total"><div><span>Durée totale journalière</span><strong>7 h 30</strong></div><p>Les horaires sont répartis en quatre tranches de travail.</p></div></section>
+  <div class="shift-grid">${SHIFTS.map(s=>`<article class="shift-card"><span>${s.id}</span> <small>${esc(s.name)}</small><strong>${s.start} – ${s.end}</strong><small>Horaire de travail</small></article>`).join("")}</div>
+  <div class="shift-total"><div><span>Durée totale journalière</span><strong>${Math.floor(tot/60)} h ${String(tot%60).padStart(2,"0")}</strong></div><p>Les horaires sont répartis en quatre tranches de travail.</p></div></section>
   <section class="admin-section"><div class="admin-section-heading"><div><span class="admin-eyebrow">CONTRÔLE DES POINTAGES</span><h2>Registre des présences</h2></div></div>
   <div class="toolbar"><input type="search" id="pr-q" placeholder="Rechercher un agent..." value="${esc(PR.q)}">
   <select data-pr="team"><option value="ALL">Toutes les équipes</option>${teamOptions(PR.team)}</select>
@@ -328,7 +329,7 @@ view.addEventListener("click",e=>{
   if(act==="team-add") teamAddModal(b.dataset.team);
 });
 
-/* ============ Thème clair / sombre (système .dark-mode) ============ */
+/* ============ Thème clair / sombre (classe .dark-mode) ============ */
 function applyTheme(dark){
   document.documentElement.classList.toggle("dark-mode", dark);
   try{
@@ -340,24 +341,16 @@ function applyTheme(dark){
   if (icon) icon.textContent = dark ? "☀" : "☾";
   if (label) label.textContent = dark ? "Mode clair" : "Mode sombre";
 }
-
-// Initialise (déjà fait par le script inline, mais on synchronise les boutons)
 applyTheme(document.documentElement.classList.contains("dark-mode"));
+$("#theme").onclick = () => applyTheme(!document.documentElement.classList.contains("dark-mode"));
 
-$("#theme").onclick = () => {
-  const isDark = document.documentElement.classList.contains("dark-mode");
-  applyTheme(!isDark);
-};
-
-/* ============ Déconnexion (redirection vers index.html) ============ */
+/* ============ Déconnexion (redirection vers la page de connexion) ============ */
 const LOGIN_URL = "index.html";
 
-// Logo avec fallback (images/ puis img/ puis CC)
 function logoutLogo(){
   return `<img src="images/logo.webp" alt="Logo" class="logout-logo"
     onerror="this.onerror=null;this.src='img/logo.webp';this.onerror=function(){this.replaceWith(Object.assign(document.createElement('span'),{className:'logout-logo logo-fallback',textContent:'CC'}))}">`;
 }
-
 $("#logout").onclick = () => openModal(
   `<div class="logout-box">
      ${logoutLogo()}
@@ -369,12 +362,242 @@ $("#logout").onclick = () => openModal(
      <button class="btn primary">Se déconnecter</button>
    </div>`,
   () => {
-    try{
-      sessionStorage.clear();
-      localStorage.removeItem("user");
-    }catch(e){}
+    try{ sessionStorage.clear(); localStorage.removeItem("user"); }catch(e){}
     location.href = LOGIN_URL;
   }
 );
+
 /* ============ Démarrage ============ */
 render();
+
+/* ============================================================
+   MODULE PARAMÈTRES (page #/parametres)
+   ============================================================ */
+/* ============================================================
+   Page PARAMÈTRES — à charger APRÈS admin.js
+   Réutilise : $, esc, head, footer, openModal, render, agents,
+   SHIFTS, KPI, applyTheme, LOGIN_URL, iso, TODAY (définis dans admin.js)
+   ============================================================ */
+(function(){
+const SKEY="ccm_settings_v1";
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+/* ---------- Valeurs par défaut ---------- */
+const D={
+  company:{name:"CALL CENTER MANAGER",email:"",phone:"",timezone:"Indian/Antananarivo",language:"fr",currency:"MGA",logo:""},
+  work:{days:[1,2,3,4,5,6],tolerance:10},
+  shifts:clone(SHIFTS),
+  kpi:{MAILING_AGENT:[...KPI.MAILING_AGENT.target],GOLD_CALLER:[...KPI.GOLD_CALLER.target]},
+  levels:[80,100,120],
+  security:{minPw:8,timeout:30,lock:5,force:true,twoFA:false},
+  notif:{late:true,absent:true,belowGoal:true,daily:false,time:"19:30",channel:"email"},
+  theme:"auto",
+  log:[]
+};
+let S=clone(D);
+try{
+  const r=JSON.parse(localStorage.getItem(SKEY)||"null");
+  if(r) for(const k in D){ if(r[k]===undefined) continue;
+    S[k]=(D[k]&&typeof D[k]==="object"&&!Array.isArray(D[k]))?{...D[k],...r[k]}:r[k]; }
+  if(!Array.isArray(S.shifts)||S.shifts.length!==4) S.shifts=clone(D.shifts);
+}catch{}
+const persist=()=>{ try{ localStorage.setItem(SKEY,JSON.stringify(S)); }catch{} };
+function addLog(m){ S.log.unshift({t:new Date().toLocaleString("fr-FR"),m}); S.log=S.log.slice(0,60); }
+const get=k=>k.split(".").reduce((o,x)=>o?.[x],S);
+function setPath(o,path,v){ const p=path.split("."); const last=p.pop(); p.reduce((a,x)=>a[x],o)[last]=v; }
+
+/* ---------- Application des réglages à l'interface ---------- */
+let idleT;
+function idle(){ clearTimeout(idleT); const m=+S.security.timeout; if(!m) return;
+  idleT=setTimeout(()=>{ try{ sessionStorage.clear(); }catch{} location.href=LOGIN_URL; },m*60000); }
+["click","keydown","scroll","mousemove"].forEach(e=>addEventListener(e,idle,{passive:true}));
+
+function applyThemePref(startup){
+  if(S.theme==="auto"){ if(!startup){ applyTheme(matchMedia("(prefers-color-scheme: dark)").matches);
+      try{ localStorage.removeItem("theme"); localStorage.removeItem("ccm_theme"); }catch{} } }
+  else applyTheme(S.theme==="dark");
+}
+function apply(startup){
+  const c=S.company, w=c.name.trim().split(/\s+/);
+  const st=$(".admin-brand-text strong"), sm=$(".admin-brand-text small");
+  if(st&&sm){ st.textContent=w.length>1?w.slice(0,-1).join(" "):c.name; sm.textContent=w.length>1?w[w.length-1]:""; }
+  document.title=c.name+" – Administration";
+  if(c.logo){ let el=$(".admin-brand-logo");
+    if(el&&el.tagName!=="IMG"){ const im=document.createElement("img"); im.className="admin-brand-logo"; im.alt="Logo"; el.replaceWith(im); el=im; }
+    if(el) el.src=c.logo; }
+  S.shifts.forEach((s,i)=>Object.assign(SHIFTS[i],{name:s.name,start:s.start,end:s.end}));
+  ["MAILING_AGENT","GOLD_CALLER"].forEach(r=>S.kpi[r].forEach((v,i)=>{ KPI[r].target[i]=v; }));
+  window.level=s=>{ const[a,b,c2]=S.levels;
+    return s<a?["red","ROUGE","Sous l'objectif"]:s<b?["green","VERT","Objectif atteint"]:s<c2?["violet","VIOLET","Très bonne"]:["gold","OR","Exceptionnelle"]; };
+  applyThemePref(startup); idle();
+}
+
+/* ---------- Petits constructeurs HTML ---------- */
+const f=(label,input,hint="")=>`<div class="set-field"><label>${label}</label>${input}${hint?`<small class="hint">${hint}</small>`:""}</div>`;
+const inp=(k,type="text",extra="")=>`<input data-k="${k}" type="${type}" value="${esc(get(k)??"")}" ${extra}>`;
+const sel=(k,opts)=>`<select data-k="${k}">${opts.map(([v,l])=>`<option value="${v}" ${String(get(k))===String(v)?"selected":""}>${l}</option>`).join("")}</select>`;
+const sw=(k,t,d)=>`<label class="set-switch"><span><strong>${t}</strong><small>${d}</small></span><input type="checkbox" data-k="${k}" ${get(k)?"checked":""}><i></i></label>`;
+const mins=t=>{ const[a,b]=String(t).split(":").map(Number); return a*60+b; };
+const fmt=m=>`${Math.floor(m/60)} h ${String(m%60).padStart(2,"0")}`;
+const DAYS=[[1,"Lun"],[2,"Mar"],[3,"Mer"],[4,"Jeu"],[5,"Ven"],[6,"Sam"],[7,"Dim"]];
+const TZ=[["Indian/Antananarivo","Madagascar (UTC+3)"],["Indian/Mauritius","Maurice (UTC+4)"],["Indian/Reunion","La Réunion (UTC+4)"],["Europe/Paris","France (Paris)"],["Africa/Abidjan","UTC (Abidjan)"],["UTC","UTC"]];
+
+/* ---------- Onglets ---------- */
+const TABS=[
+  ["general","Entreprise","⌂","ENTREPRISE","Informations générales","Identité du centre d'appels, contact, région et logo.","Appliqué immédiatement (nom et logo)"],
+  ["hours","Horaires","◷","ORGANISATION DU TRAVAIL","Horaires et tranches","Jours ouvrés, tolérance de retard et plages horaires des 4 tranches.","Tranches appliquées immédiatement"],
+  ["kpi","Objectifs & KPI","▥","PERFORMANCE","Objectifs et niveaux","Objectifs par tranche et par agent, seuils des niveaux Rouge / Vert / Violet / Or.","Appliqué immédiatement"],
+  ["security","Sécurité","⚿","ACCÈS ET SÉCURITÉ","Sécurité des comptes","Mots de passe, session et verrouillage.","Expiration de session appliquée ; le reste sera appliqué côté serveur"],
+  ["notif","Notifications","✉","ALERTES","Notifications et rapports","Choisissez les alertes envoyées à l'administrateur.","Enregistré — envoi après connexion au backend"],
+  ["appearance","Apparence","◐","INTERFACE","Apparence","Thème de l'interface et charte de couleurs.","Appliqué immédiatement"],
+  ["data","Données","⇅","DONNÉES","Données et sauvegarde","Export, import et réinitialisation.",""],
+  ["log","Journal","☰","TRAÇABILITÉ","Journal des modifications","Historique des changements de paramètres.",""],
+];
+let T="general";
+
+const PANELS={
+general:()=>`<div class="set-grid">
+  ${f("Nom du centre d'appels",inp("company.name","text",'required maxlength="40"'))}
+  ${f("E-mail de contact",inp("company.email","email",'placeholder="contact@exemple.com"'))}
+  ${f("Téléphone",inp("company.phone","tel",'placeholder="+261 ..."'))}
+  ${f("Fuseau horaire",sel("company.timezone",TZ))}
+  ${f("Langue",sel("company.language",[["fr","Français"],["en","English"],["mg","Malagasy"]]),"Préférence enregistrée (interface actuellement en français).")}
+  ${f("Devise",sel("company.currency",[["MGA","Ariary (MGA)"],["EUR","Euro (EUR)"],["USD","Dollar (USD)"]]))}
+  </div>
+  <div class="set-logo-row"><div class="set-logo">${S.company.logo?`<img src="${S.company.logo}" alt="Logo">`:"CC"}</div>
+  <div><strong>Logo de l'entreprise</strong><small class="hint">PNG, JPG ou WEBP — affiché dans le menu latéral.</small>
+  <div class="set-btns"><label class="btn" for="st-logo">Choisir un logo</label><input type="file" id="st-logo" accept="image/*" hidden><button type="button" class="btn" data-sa="logo-del">Retirer</button></div></div></div>`,
+
+hours:()=>{ const tot=S.shifts.reduce((s,x)=>s+Math.max(0,mins(x.end)-mins(x.start)),0);
+  return `<div class="set-block"><h3>Jours ouvrés</h3><div class="set-days">${DAYS.map(([n,l])=>`<label class="chip"><input type="checkbox" data-day="${n}" ${S.work.days.includes(n)?"checked":""}><span>${l}</span></label>`).join("")}</div></div>
+  <div class="set-grid">${f("Tolérance de retard (minutes)",inp("work.tolerance","number",'min="0" max="60"'),"Au-delà, l'agent est marqué « En retard ».")}</div>
+  <div class="set-block"><h3>Tranches horaires</h3>
+  <div class="table-wrap"><table class="set-table"><thead><tr><th>CODE</th><th>LIBELLÉ</th><th>DÉBUT</th><th>FIN</th><th>DURÉE</th></tr></thead><tbody>
+  ${S.shifts.map((s,i)=>`<tr><td><strong>${esc(s.id)}</strong></td><td><input data-k="shifts.${i}.name" value="${esc(s.name)}"></td><td><input type="time" data-k="shifts.${i}.start" value="${s.start}"></td><td><input type="time" data-k="shifts.${i}.end" value="${s.end}"></td><td>${fmt(Math.max(0,mins(s.end)-mins(s.start)))}</td></tr>`).join("")}</tbody></table></div>
+  <div class="shift-total"><div><span>Durée totale journalière</span><strong>${fmt(tot)}</strong></div><p>Les tranches ne doivent pas se chevaucher.</p></div></div>`; },
+
+kpi:()=>{ const card=(role,title,tag)=>`<div class="set-kpi"><div class="set-kpi-head"><strong>${title}</strong><span class="tag ${tag}">${role==="MAILING_AGENT"?"MAILING":"GOLD CALLER"}</span></div>
+  <table class="set-table"><thead><tr><th>INDICATEUR</th><th>OBJECTIF / TRANCHE</th><th>OBJECTIF / JOUR</th></tr></thead><tbody>
+  ${KPI[role].names.map((n,i)=>`<tr><td>${esc(n)}</td><td><input type="number" step="0.5" min="0.5" data-k="kpi.${role}.${i}" value="${S.kpi[role][i]}"></td><td>${+(S.kpi[role][i]*S.shifts.length).toFixed(1)}</td></tr>`).join("")}</tbody></table></div>`;
+  const L=S.levels;
+  return `<div class="set-two">${card("MAILING_AGENT","Agents Mailing","t-violet")}${card("GOLD_CALLER","Agents Gold Caller","t-gold")}</div>
+  <div class="set-block"><h3>Seuils des niveaux (en % de l'objectif)</h3>
+  <div class="set-grid">${f("Vert à partir de",inp("levels.0","number",'min="1" max="300"'),"En dessous : ROUGE")}${f("Violet à partir de",inp("levels.1","number",'min="1" max="300"'))}${f("Or à partir de",inp("levels.2","number",'min="1" max="300"'))}</div>
+  <div class="set-levels"><div class="lv-red"><b>ROUGE</b>&lt; ${L[0]} %</div><div class="lv-green"><b>VERT</b>${L[0]} – ${L[1]} %</div><div class="lv-violet"><b>VIOLET</b>${L[1]} – ${L[2]} %</div><div class="lv-gold"><b>OR</b>≥ ${L[2]} %</div></div></div>`; },
+
+security:()=>`<div class="set-grid">
+  ${f("Longueur minimale du mot de passe",inp("security.minPw","number",'min="6" max="32"'))}
+  ${f("Expiration de session (minutes)",inp("security.timeout","number",'min="0" max="480"'),"0 = jamais. Déconnexion automatique après inactivité.")}
+  ${f("Verrouillage après N échecs",inp("security.lock","number",'min="3" max="10"'))}</div>
+  ${sw("security.force","Changement de mot de passe obligatoire","Demander un nouveau mot de passe à la première connexion d'un agent.")}
+  ${sw("security.twoFA","Authentification à deux facteurs (administrateurs)","Code de vérification supplémentaire à la connexion.")}`,
+
+notif:()=>`${sw("notif.late","Alerte de retard","Prévenir quand un agent dépasse la tolérance de retard.")}
+  ${sw("notif.absent","Alerte d'absence","Prévenir quand un agent n'a pas pointé sa tranche.")}
+  ${sw("notif.belowGoal","Objectif non atteint","Prévenir quand une équipe passe au niveau ROUGE.")}
+  ${sw("notif.daily","Rapport quotidien","Envoyer un résumé des performances et des présences.")}
+  <div class="set-grid" style="margin-top:16px">${f("Canal d'envoi",sel("notif.channel",[["email","E-mail"],["app","Dans l'application"],["both","E-mail + application"]]))}${f("Heure du rapport",inp("notif.time","time"))}</div>`,
+
+appearance:()=>`<div class="set-block"><h3>Thème</h3><div class="set-themes">
+  ${[["light","Clair","☀"],["dark","Sombre","☾"],["auto","Automatique","◐"]].map(([v,l,i])=>`<label class="set-theme"><input type="radio" name="theme" data-k="theme" value="${v}" ${S.theme===v?"checked":""}><span><i>${i}</i>${l}</span></label>`).join("")}</div></div>
+  <div class="set-block"><h3>Charte de couleurs</h3><div class="set-palette">
+  ${[["--p","Violet principal"],["--a","Marron accent"],["--gold","Or / pêche"],["--hl","Surbrillance"],["--soft","Fond doux"],["--line","Bordures"]].map(([v,l])=>`<div><span style="background:var(${v})"></span><b>${l}</b><small>${v}</small></div>`).join("")}</div></div>`,
+
+data:()=>{ let kb=0; try{ kb=Math.round(JSON.stringify(localStorage).length/1024); }catch{}
+  return `<div class="admin-stats-grid" style="margin-bottom:18px">
+  <article class="admin-stat-card"><span class="admin-stat-icon">♙</span><span>Agents enregistrés</span><strong>${agents.length}</strong><small>Stockage local</small></article>
+  <article class="admin-stat-card"><span class="admin-stat-icon">⇅</span><span>Espace utilisé</span><strong>${kb} Ko</strong><small>localStorage</small></article></div>
+  <div class="set-actions">
+   <div><strong>Exporter une sauvegarde</strong><small>Fichier JSON avec paramètres et agents (contient les empreintes des mots de passe : à conserver en lieu sûr).</small><button type="button" class="btn primary" data-sa="export">Télécharger</button></div>
+   <div><strong>Importer une sauvegarde</strong><small>Remplace les paramètres et les agents actuels.</small><button type="button" class="btn" data-sa="import">Choisir un fichier</button><input type="file" id="st-import" accept="application/json" hidden></div>
+   <div><strong>Réinitialiser les paramètres</strong><small>Rétablit toutes les valeurs par défaut (agents conservés).</small><button type="button" class="btn danger" data-sa="reset-all">Réinitialiser</button></div>
+   <div><strong>Réinitialiser les agents de démonstration</strong><small>Recharge les 15 agents d'exemple.</small><button type="button" class="btn danger" data-sa="reset-demo">Réinitialiser</button></div></div>`; },
+
+log:()=>`<div class="table-wrap"><table><thead><tr><th>DATE</th><th>MODIFICATION</th></tr></thead><tbody>
+  ${S.log.map(l=>`<tr><td>${esc(l.t)}</td><td>${esc(l.m)}</td></tr>`).join("")||`<tr><td colspan="2" style="text-align:center;padding:30px">Aucune modification enregistrée</td></tr>`}</tbody></table></div>
+  <div class="set-foot"><button type="button" class="btn danger" data-sa="log-clear" ${S.log.length?"":"disabled"}>Vider le journal</button></div>`,
+};
+
+/* ---------- Page ---------- */
+pages["/parametres"]=()=>{
+  const t=TABS.find(x=>x[0]===T)||TABS[0], editable=!["data","log"].includes(t[0]);
+  return head("ADMINISTRATION / PARAMÈTRES","Paramètres")+
+  `<div class="set-layout"><nav class="set-tabs" aria-label="Sections des paramètres">
+  ${TABS.map(x=>`<button type="button" class="set-tab ${x[0]===t[0]?"on":""}" data-st="${x[0]}"><i>${x[2]}</i><span>${x[1]}</span></button>`).join("")}</nav>
+  <section class="set-panel" id="st-panel"><div class="set-panel-head"><div><span class="admin-eyebrow">${t[3]}</span><h2>${t[4]}</h2><p>${t[5]}</p></div>${t[6]?`<span class="admin-coming">${t[6]}</span>`:""}</div>
+  ${PANELS[t[0]]()}
+  ${editable?`<div class="set-foot"><button type="button" class="btn" data-sa="reset-tab">Valeurs par défaut</button><button type="button" class="btn primary" data-sa="save">Enregistrer</button></div>`:""}</section></div>`+footer("Paramètres");
+};
+
+/* ---------- Enregistrement & validation ---------- */
+function toast(msg,err){ const d=document.createElement("div"); d.className="toast"+(err?" err":""); d.textContent=msg; document.body.appendChild(d); setTimeout(()=>d.remove(),2800); }
+function validate(tab,d){
+  const num=v=>typeof v==="number"&&isFinite(v);
+  if(tab==="general"){ if(!d.company.name.trim()) return "Le nom du centre est obligatoire."; if(d.company.email&&!/^\S+@\S+\.\S+$/.test(d.company.email)) return "Adresse e-mail invalide."; }
+  if(tab==="hours"){ if(!d.work.days.length) return "Sélectionnez au moins un jour ouvré.";
+    if(!num(d.work.tolerance)||d.work.tolerance<0||d.work.tolerance>60) return "La tolérance doit être comprise entre 0 et 60 minutes.";
+    for(let i=0;i<d.shifts.length;i++){ const s=d.shifts[i];
+      if(!/^\d{2}:\d{2}$/.test(s.start)||!/^\d{2}:\d{2}$/.test(s.end)) return `Horaires incomplets pour ${s.id}.`;
+      if(mins(s.start)>=mins(s.end)) return `${s.id} : l'heure de fin doit suivre l'heure de début.`;
+      if(!s.name.trim()) return `${s.id} : libellé obligatoire.`;
+      if(i&&mins(s.start)<mins(d.shifts[i-1].end)) return `${s.id} chevauche ${d.shifts[i-1].id}.`; } }
+  if(tab==="kpi"){ for(const r in d.kpi) if(d.kpi[r].some(v=>!num(v)||v<=0)) return "Tous les objectifs doivent être supérieurs à 0.";
+    const L=d.levels; if(L.some(v=>!num(v)||v<=0)||!(L[0]<L[1]&&L[1]<L[2])) return "Les seuils doivent être croissants (Vert < Violet < Or)."; }
+  if(tab==="security"){ const s=d.security;
+    if(!num(s.minPw)||s.minPw<6||s.minPw>32) return "Longueur de mot de passe : entre 6 et 32.";
+    if(!num(s.timeout)||s.timeout<0||s.timeout>480) return "Expiration de session : entre 0 et 480 minutes.";
+    if(!num(s.lock)||s.lock<3||s.lock>10) return "Verrouillage : entre 3 et 10 échecs."; }
+  if(tab==="notif"&&!/^\d{2}:\d{2}$/.test(d.notif.time)) return "Heure du rapport invalide.";
+  return "";
+}
+function saveTab(tab){
+  const p=$("#st-panel"), d=clone(S);
+  p.querySelectorAll("[data-k]").forEach(el=>{
+    if(el.type==="radio"&&!el.checked) return;
+    setPath(d,el.dataset.k,el.type==="checkbox"?el.checked:el.type==="number"?parseFloat(el.value):el.value); });
+  if(tab==="hours") d.work.days=[...p.querySelectorAll("[data-day]:checked")].map(x=>+x.dataset.day);
+  const err=validate(tab,d); if(err){ toast(err,true); return; }
+  if(tab==="general") d.company.name=d.company.name.trim();
+  S=d; addLog(`Paramètres « ${TABS.find(x=>x[0]===tab)[1]} » enregistrés`); persist();
+  apply(false); toast("Paramètres enregistrés"); render();
+}
+const TAB_KEYS={general:["company"],hours:["work","shifts"],kpi:["kpi","levels"],security:["security"],notif:["notif"],appearance:["theme"]};
+
+function readLogo(file){ return new Promise((ok,ko)=>{ const r=new FileReader(); r.onerror=ko;
+  r.onload=()=>{ const im=new Image(); im.onerror=ko; im.onload=()=>{ const k=Math.min(1,256/Math.max(im.width,im.height)), c=document.createElement("canvas");
+    c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext("2d").drawImage(im,0,0,c.width,c.height); ok(c.toDataURL("image/png")); }; im.src=r.result; };
+  r.readAsDataURL(file); }); }
+
+/* ---------- Événements (délégation sur #view) ---------- */
+view.addEventListener("click",e=>{
+  const tb=e.target.closest("[data-st]"); if(tb){ T=tb.dataset.st; render(); return; }
+  const b=e.target.closest("[data-sa]"); if(!b) return; const a=b.dataset.sa;
+  if(a==="save") saveTab(T);
+  if(a==="reset-tab"&&confirm("Rétablir les valeurs par défaut de cet onglet ?")){
+    (TAB_KEYS[T]||[]).forEach(k=>{ S[k]=clone(D[k]); }); addLog(`Valeurs par défaut rétablies (${TABS.find(x=>x[0]===T)[1]})`); persist(); apply(false); toast("Valeurs par défaut rétablies"); render(); }
+  if(a==="logo-del"){ S.company.logo=""; const el=$(".admin-brand-logo"); if(el&&el.tagName==="IMG") el.src="images/logo.webp"; addLog("Logo retiré"); persist(); render(); }
+  if(a==="export"){ const blob=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),settings:S,agents,inactiveTeams:[...inactiveTeams]},null,2)],{type:"application/json"});
+    const l=document.createElement("a"); l.href=URL.createObjectURL(blob); l.download="ccm-sauvegarde-"+iso(TODAY)+".json"; l.click(); setTimeout(()=>URL.revokeObjectURL(l.href),1000); addLog("Sauvegarde exportée"); persist(); }
+  if(a==="import") $("#st-import").click();
+  if(a==="reset-all"&&confirm("Réinitialiser tous les paramètres ?")){ S=clone(D); addLog("Tous les paramètres réinitialisés"); persist(); apply(false); toast("Paramètres réinitialisés"); render(); }
+  if(a==="reset-demo"&&confirm("Remplacer les agents actuels par les agents de démonstration ?")){ agents=demoAgents(); inactiveTeams=new Set(); save(); addLog("Agents de démonstration rechargés"); persist(); toast("Agents réinitialisés"); render(); }
+  if(a==="log-clear"&&confirm("Vider le journal ?")){ S.log=[]; persist(); render(); }
+});
+view.addEventListener("change",async e=>{
+  const t=e.target;
+  if(t.id==="st-logo"&&t.files[0]){ try{ S.company.logo=await readLogo(t.files[0]); addLog("Logo mis à jour"); persist(); apply(false); toast("Logo mis à jour"); render(); }catch{ toast("Image illisible.",true); } }
+  if(t.id==="st-import"&&t.files[0]){ try{
+      const d=JSON.parse(await t.files[0].text());
+      if(!Array.isArray(d.agents)&&!d.settings) throw 0;
+      if(!confirm("Importer cette sauvegarde ? Les données actuelles seront remplacées.")) return;
+      if(d.settings) S={...clone(D),...d.settings};
+      if(Array.isArray(d.agents)){ agents=d.agents; inactiveTeams=new Set(d.inactiveTeams||[]); save(); }
+      addLog("Sauvegarde importée"); persist(); apply(false); toast("Sauvegarde importée"); render();
+    }catch{ toast("Fichier de sauvegarde invalide.",true); } }
+});
+/* Le bouton thème de la sidebar met à jour la préférence */
+$("#theme").addEventListener("click",()=>{ S.theme=document.documentElement.classList.contains("dark-mode")?"dark":"light"; persist(); });
+
+apply(true);
+render();
+})();
