@@ -1,9 +1,12 @@
-/* ============================================================
-   Connexion — animation de la phrase + toggle mot de passe + redirection
-   ============================================================ */
 
-// ✅ Effet machine à écrire sur le H1 de la page de connexion
-(function typeWriter(){
+/* ============================================================
+   CONNEXION REELLE - MPIARAKANDRO CONCEPT
+   Laravel API + Sanctum
+   ============================================================ */
+const API_URL = location.protocol + String.fromCharCode(47,47) + location.hostname + ':8000/api';
+
+// Animation machine à écrire
+(function typeWriter() {
   const h1 = document.querySelector('.brand h1');
   if (!h1) return;
 
@@ -15,49 +18,127 @@
   h1.append(span);
 
   let i = 0;
-  const speed = 45; // ms par caractère
 
-  function type(){
+  function type() {
     if (i < fullText.length) {
-      span.textContent += fullText.charAt(i);
-      i++;
-      setTimeout(type, speed);
+      span.textContent += fullText.charAt(i++);
+      setTimeout(type, 45);
     } else {
-      setTimeout(() => {
-        const t = h1.querySelector('.typing');
-        if (t) t.classList.add('done');
-      }, 3000);
+      setTimeout(() => span.classList.add('done'), 3000);
     }
   }
+
   setTimeout(type, 400);
 })();
 
-// ✅ Toggle œil pour voir/masquer le mot de passe
-(function passwordToggle(){
+// Afficher / masquer le mot de passe
+(function passwordToggle() {
   const toggle = document.getElementById('pwToggle');
-  const input  = document.getElementById('loginPass');
+  const input = document.getElementById('loginPass');
+
   if (!toggle || !input) return;
 
   toggle.addEventListener('click', () => {
     const show = input.type === 'password';
+
     input.type = show ? 'text' : 'password';
-    toggle.setAttribute('aria-pressed', show ? 'true' : 'false');
-    toggle.setAttribute('aria-label', show ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
-    // Remet le focus sur le champ pour ne pas perdre la saisie
+
+    toggle.setAttribute('aria-pressed', String(show));
+    toggle.setAttribute(
+      'aria-label',
+      show ? 'Masquer le mot de passe' : 'Afficher le mot de passe'
+    );
+
     input.focus();
   });
 })();
 
-// ✅ Soumission du formulaire
-$('#loginForm').onsubmit = e => {
-  e.preventDefault();
-  const raw = e.target.user.value.trim();
-  const u = raw.toLowerCase();
+// Authentification Laravel
+(function login() {
+  const form = document.getElementById('loginForm');
 
-  // Mémorise le nom saisi pour l'afficher sur les pages suivantes
-  try { localStorage.setItem('user', raw); } catch (err) {}
+  if (!form) return;
 
-  location.href = u.includes('admin') ? 'admin.html'
-                : u.includes('gold')  ? 'gold.html'
-                : 'mailing.html';
-};
+  const message = document.getElementById('loginMessage');
+  const submitButton = form.querySelector('button[type="submit"]');
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const email = form.elements.user.value.trim().toLowerCase();
+    const password = form.elements.pass.value;
+
+    if (!email || !password) {
+      message.textContent = 'Veuillez remplir tous les champs.';
+      return;
+    }
+
+    submitButton.disabled = true;
+    submitButton.textContent = 'Connexion en cours...';
+    message.textContent = '';
+
+    try {
+      const response = await fetch(`${API_URL}/login`, {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          email: email,
+          password: password
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || 'Adresse e-mail ou mot de passe incorrect.'
+        );
+      }
+
+      if (!data.token || !data.user) {
+        throw new Error('Réponse du serveur invalide.');
+      }
+
+      const user = data.user;
+
+      const pages = {
+        ADMIN: 'admin.html',
+        MAILING_AGENT: 'mailing.html',
+        GOLD_CALLER: 'gold.html'
+      };
+
+      const destination = pages[user.role];
+
+      if (!destination) {
+        throw new Error('Rôle utilisateur non reconnu.');
+      }
+
+      if (user.status !== 'ACTIVE') {
+        throw new Error('Votre compte est désactivé.');
+      }
+
+      // Enregistrement de la session
+      sessionStorage.setItem('token', data.token);
+      sessionStorage.setItem('user', JSON.stringify(user));
+
+      // Compatibilité avec l'ancien layout.js
+      localStorage.setItem('user', user.name);
+
+      // Redirection selon le rôle réel
+      window.location.href = destination;
+
+    } catch (error) {
+      message.textContent = error.message;
+
+      sessionStorage.removeItem('token');
+      sessionStorage.removeItem('user');
+
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = 'Se connecter';
+    }
+  });
+})();

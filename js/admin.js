@@ -29,6 +29,47 @@ const DEMO = [
   ["Mialy","Rafalimanana","M"],["Njaka","Rabemanana","M"],["Fitia","Raharison","G"],
 ];
 const $ = (s,r=document)=>r.querySelector(s);
+
+
+/* ============ Connexion API Laravel ============ */
+
+const API_URL =
+  location.protocol + String.fromCharCode(47,47) +
+  location.hostname + ':8000/api';
+
+async function apiRequest(endpoint, options = {}) {
+  const token = sessionStorage.getItem("token");
+
+  if (!token) {
+    location.href = "index.html";
+    throw new Error("Session expirée. Veuillez vous reconnecter.");
+  }
+
+  const response = await fetch(API_URL + endpoint, {
+    ...options,
+    headers: {
+      Accept: "application/json",
+      Authorization: `Bearer ${token}`,
+      ...(options.body ? {"Content-Type": "application/json"} : {}),
+      ...options.headers
+    }
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (response.status === 401 || response.status === 403) {
+    throw new Error("Accès refusé ou session expirée.");
+  }
+
+  if (!response.ok) {
+    const message = data.message || "Erreur lors de la communication avec le serveur.";
+    throw new Error(message);
+  }
+
+  return data;
+}
+
+
 const esc = s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const av=(a,c="avatar")=>a.photo?`<img class="${c}" src="${a.photo}" alt="">`:`<div class="${c}">${esc((a.firstName||"?")[0]).toUpperCase()}</div>`;
 const pct = n=>Math.round(n)+" %";

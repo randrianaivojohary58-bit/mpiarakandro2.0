@@ -147,3 +147,15 @@
 .dark-mode .brand .logo{background:#fff}
 .dark-mode .pw-toggle{color:#b5a8ba}
 .dark-mode .pw-toggle:hover{background:#ffffff1a;color:#f0b98f}
+#loginMessage {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    color: #dc2626;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+    text-align: center;
+    min-height: 20px;
+}
+

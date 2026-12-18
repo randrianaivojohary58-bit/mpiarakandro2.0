@@ -1,0 +1,64 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\Admin\TeamController;
+use App\Http\Controllers\Api\Admin\AgentController;
+use App\Http\Controllers\Api\Gold\LiveController;
+use App\Http\Controllers\Api\Gold\ProspectController;
+use App\Http\Controllers\Api\Mailing\ProspectController as MailingProspectController;
+use App\Http\Controllers\Api\Mailing\MessageController;
+use App\Http\Controllers\Api\Mailing\InboxController;
+
+Route::post('/login', [AuthController::class, 'login']);
+
+Route::middleware('auth:sanctum')->group(function () {
+
+    Route::get('/user', [AuthController::class, 'me']);
+    Route::post('/logout', [AuthController::class, 'logout']);
+
+    Route::middleware('role:ADMIN')->prefix('admin')->group(function () {
+
+        Route::apiResource('teams', TeamController::class);
+
+        Route::get('/agents', [AgentController::class, 'index']);
+        Route::post('/agents', [AgentController::class, 'store']);
+
+    });
+
+Route::middleware('role:GOLD_CALLER')
+    ->prefix('gold')
+    ->group(function () {
+
+        Route::get('/lives', [LiveController::class, 'index']);
+        Route::post('/lives', [LiveController::class, 'store']);
+        Route::get('/lives/{id}', [LiveController::class, 'show']);
+
+        Route::post('/lives/{id}/start', [LiveController::class, 'start']);
+        Route::post('/lives/{id}/finish', [LiveController::class, 'finish']);
+	Route::get('/prospects', [ProspectController::class, 'index']);
+
+	Route::post('/lives/{liveId}/prospects', [ProspectController::class, 'store']);
+    });
+
+Route::middleware('role:MAILING_AGENT')
+    ->prefix('mailing')
+    ->group(function () {
+        Route::get('/inbox', [InboxController::class, 'index']);
+
+        Route::get('/prospects', [MailingProspectController::class, 'index']);
+        Route::get('/prospects/{id}', [MailingProspectController::class, 'show']);
+
+        Route::get(
+            '/prospects/{prospectId}/messages',
+            [MessageController::class, 'index']
+        );
+
+        Route::post(
+            '/prospects/{prospectId}/messages',
+            [MessageController::class, 'store']
+        );
+    });
+
+});
+
