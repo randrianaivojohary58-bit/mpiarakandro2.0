@@ -1,9 +1,23 @@
-
 /* ============================================================
    CONNEXION REELLE - MPIARAKANDRO CONCEPT
    Laravel API + Sanctum
    ============================================================ */
-const API_URL = location.protocol + String.fromCharCode(47,47) + location.hostname + ':8000/api';
+
+/* ------------------------------------------------------------
+   CONFIGURATION DE L'API
+   - En local (Live Server, localhost) : Laravel sur le port 8000
+   - Sur le Worker (production/test)   : URL publique du backend
+     (tunnel cloudflared ou hébergement Laravel), SANS port 8000
+     sur le domaine du Worker.
+   ------------------------------------------------------------ */
+const LOCAL_API_URL = 'http://127.0.0.1:8000/api';
+
+// A REMPLACER par l'URL de ton tunnel ou de ton Laravel déployé
+// Exemple : 'https://xxxx.trycloudflare.com/api'
+const REMOTE_API_URL = 'https://REMPLACE-MOI.trycloudflare.com/api';
+
+const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
+const API_URL = isLocal ? LOCAL_API_URL : REMOTE_API_URL;
 
 // Animation machine à écrire
 (function typeWriter() {
@@ -78,19 +92,33 @@ const API_URL = location.protocol + String.fromCharCode(47,47) + location.hostna
     message.textContent = '';
 
     try {
-      const response = await fetch(`${API_URL}/login`, {
-        method: 'POST',
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          email: email,
-          password: password
-        })
-      });
+      let response;
 
-      const data = await response.json();
+      try {
+        response = await fetch(`${API_URL}/login`, {
+          method: 'POST',
+          headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            email: email,
+            password: password
+          })
+        });
+      } catch {
+        throw new Error(
+          'Impossible de joindre le serveur. Vérifiez que le backend est démarré.'
+        );
+      }
+
+      let data;
+
+      try {
+        data = await response.json();
+      } catch {
+        throw new Error('Le serveur ne répond pas correctement.');
+      }
 
       if (!response.ok) {
         throw new Error(
